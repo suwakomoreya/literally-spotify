@@ -1,0 +1,20 @@
+{
+    "configurations": [
+        {
+            "name": "WebView2",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "${workspaceFolder}/WebView2SDK/build/native/include"
+            ],
+            "defines": [
+                "UNICODE",
+                "_UNICODE"
+            ],
+            "compilerPath": "C:/msys64/ucrt64/bin/g++.exe",
+            "cStandard": "c17",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "windows-gcc-x64"
+        }
+    ],
+    "version": 4
+}
