@@ -1,0 +1,11 @@
+"args": [
+    "-fdiagnostics-color=always",
+    "-g",
+    "${file}",
+    "-o",
+    "${fileDirname}/${fileBasenameNoExtension}.exe",
+    "-lraylib",
+    "-lopengl32",
+    "-lgdi32",
+    "-lwinmm"
+]
