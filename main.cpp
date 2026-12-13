@@ -25,8 +25,10 @@ int main(){
     mousecolor = BLACK;
 
     initPlay();
+    pullSongData();
     while(!WindowShouldClose()){
         mouseimg = GetMousePosition();
+        
         //header inits
 
         BeginDrawing();
@@ -45,8 +47,8 @@ int main(){
             
             //test tools;
             if(IsKeyPressed(KEY_R)){
-                playWin.bounds.x = screenw/2;
-                playWin.bounds.y = screenh/2;
+                playWin.bounds.x = screenw/3;
+                playWin.bounds.y = screenh/5;
             }
             
         EndDrawing();
