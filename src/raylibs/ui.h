@@ -4,10 +4,14 @@
 int screenw = 1280;
 int screenh = 720;
 bool dragging = false;
+Vector2 dragVelocity = {0,0};
+
 struct playWindow{
     Rectangle bounds;
     Color windowbg = BLUE;
     Vector2 dragOffset;
+
+
 };
 playWindow playWin;
 inline void dragObjects(Rectangle& box, bool& dragging, Vector2& offset, Vector2& mouse);
@@ -26,9 +30,8 @@ void drawPlay(){
 
 inline void dragObjects(Rectangle& box, bool& dragging, Vector2& offset, Vector2& mouse){
     const float smooth = 20.0f; 
-    const float friction = 3.0f;
+    const float friction = 7.0f;
     float t = 1.0f - expf(-smooth*GetFrameTime());
-    Vector2 dragVelocity = {0,0};
     
 
     if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
@@ -56,8 +59,8 @@ inline void dragObjects(Rectangle& box, bool& dragging, Vector2& offset, Vector2
         box.y += (targetY - box.y) * t;
 
         if(GetFrameTime() >0 ){
-            dragVelocity.x = (box.x - oldx) / t;
-            dragVelocity.y = (box.y - oldy) / t;
+            dragVelocity.x = ((box.x - oldx) / t)*5;
+            dragVelocity.y = ((box.y - oldy) / t)*5;
         }
     }
     else{

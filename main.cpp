@@ -42,7 +42,12 @@ int main(){
                 mousecolor = BLACK;
             }
             DrawCircleV(mouseimg, 5 , mousecolor);
-
+            
+            //test tools;
+            if(IsKeyPressed(KEY_R)){
+                playWin.bounds.x = screenw/2;
+                playWin.bounds.y = screenh/2;
+            }
             
         EndDrawing();
     }    
