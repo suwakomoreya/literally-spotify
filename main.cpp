@@ -4,32 +4,49 @@
 // #include <WebView2.h>
 
 // headers
-#include "src/raylibs/uservar.h"
-int screenw = 1280;
-int screenh = 720;
+#include "src/raylibs/userVar.h"
+#include "src/raylibs/ui.h"
 
 int main(){
     InitWindow(screenw,screenh,"spotioo");
     SetExitKey(KEY_ESCAPE);
     SetTargetFPS(60);
+    HideCursor();
+    
     Vector2 mouseimg = {-100.0f,-100.0f};
+    ImageBlurGaussian(&backgroundimage,10);
+    Texture2D background = LoadTextureFromImage(backgroundimage);
+
+    if(background.id == 0){
+        TraceLog(LOG_ERROR,"background failed to load");
+    }
+    
     // user editable variables.
     mousecolor = BLACK;
+
+    initPlay();
     while(!WindowShouldClose()){
         mouseimg = GetMousePosition();
-        
+        //header inits
+
         BeginDrawing();
-            ClearBackground(RAYWHITE);
+            ClearBackground(BLACK);
+            DrawTexture(background,0,0,WHITE);
+            updatePlay(dragging,mouseimg);
+            drawPlay();
+
             if(!IsCursorOnScreen()){
                 mousecolor = RED;
             }
             else{
                 mousecolor = BLACK;
             }
-            DrawCircleV(mouseimg, 40 , mousecolor);
+            DrawCircleV(mouseimg, 5 , mousecolor);
 
+            
         EndDrawing();
     }    
+    UnloadTexture(background);
     return 0;
 }
 

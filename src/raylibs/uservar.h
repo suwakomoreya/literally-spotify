@@ -1,6 +1,7 @@
 #include <raylib.h>
 // variables the user can edit to change how they like their program.
-Texture2D background = LoadTexture("assets/wallpaper.jpg");
+
+Image backgroundimage = LoadImage("assets/wallpaper.png");
 
 Color mousecolor = BLACK; 
 Color baseColor = BLUE;
