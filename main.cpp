@@ -25,6 +25,7 @@ int main(){
     mousecolor = BLACK;
 
     initPlay();
+    initSearch();
     pullSongData();
     while(!WindowShouldClose()){
         mouseimg = GetMousePosition();
@@ -36,7 +37,9 @@ int main(){
             DrawTexturePro(background,{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0},0.0f,WHITE);
             
             updatePlay(dragging,mouseimg);
+            updateSearch(dragging,mouseimg);
             drawPlay();
+            drawSearch();
 
             if(!IsCursorOnScreen()){
                 mousecolor = RED;

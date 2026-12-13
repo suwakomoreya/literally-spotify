@@ -2,6 +2,7 @@
 #include <raylib.h>
 #include <cmath>
 #include <string>
+#include <vector>
 int screenw = 1280;
 int screenh = 720;
 bool dragging = false;
@@ -27,7 +28,22 @@ struct playWindow{
     std::string Song;
 
 };
+struct searchBar{
+    Rectangle bounds;
+    Color windowbg = {255,255,255,125};
+    Vector2 dragOffset;
+
+    Rectangle backdrop;
+    Rectangle searchbar;
+    std::vector<std::string> results;
+    float scrollOffset = 0.0f;
+    float contentHeight = 0.0f;
+    std::string query;
+    bool focused = false;
+    
+};
 playWindow playWin;
+searchBar sbar;
 
 inline void dragObjects(Rectangle& box, bool& dragging, Vector2& offset, Vector2& mouse);
 
@@ -39,6 +55,19 @@ void pullSongData(){
     ImageBlurGaussian(&songImage,3);
     playWin.songImageT = LoadTextureFromImage(songImage);
 
+}
+//srarch bar
+
+void initSearch(){
+    sbar.bounds = {(static_cast<float>(screenw)/4),(static_cast<float>(screenh)/5),320,506};
+
+}
+void updateSearch(bool& dragging, Vector2 mouse){
+    dragObjects(sbar.bounds,dragging,sbar.dragOffset,mouse);
+    
+}
+void drawSearch(){
+    DrawRectangleRec(sbar.bounds,sbar.windowbg);
 }
 //play musicncg area
 void initPlay(){
@@ -93,9 +122,6 @@ void drawPlay(){
 
 }
 
-void initSearch(){
-    
-}
 inline void dragObjects(Rectangle& box, bool& dragging, Vector2& offset, Vector2& mouse){
     const float smooth = 20.0f; 
     const float friction = 7.0f;
