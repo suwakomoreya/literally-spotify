@@ -86,8 +86,10 @@ void drawPlay(){
     DrawTextEx(userfont,TextFormat("%s : %s", playWin.Album.c_str(), playWin.Song.c_str()),{playWin.timeBar.x,playWin.menuBackdrop.y+23},15,.5f,{199,255,252,255});
     //go back
     DrawCircleV({playWin.timeBar.x + playWin.timeBar.width * 0.75f, playWin.timeBar.y - 20},13.0f,WHITE);
-    //play
-    DrawCircleV({})
+    //play (13 r * 2)
+    DrawCircleV({playWin.timeBar.x+ playWin.timeBar.width * 0.75f - 26 - 5, playWin.timeBar.y - 20}, 13.0f, WHITE);
+    //skip
+    DrawCircleV({playWin.timeBar.x+playWin.timeBar.width * .75f - 54 - 10, playWin.timeBar.y - 20}, 13.0f, WHITE);
 
 }
 
