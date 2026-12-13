@@ -63,14 +63,16 @@ void pullSongData(){
 
 void initSearch(){
     sbar.bounds = {(static_cast<float>(screenw)/4),(static_cast<float>(screenh)/5),320,506};
-
+    sbar.searchbar = {(sbar.bounds.x+11),(sbar.bounds.y+11),300,56};
 }
 void updateSearch(Vector2 mouse){
     // dragObjects(sbar.bounds,dragging,sbar.dragOffset,mouse);
     
+    sbar.searchbar = {(sbar.bounds.x+11),(sbar.bounds.y+11),300,56};
 }
 void drawSearch(){
-    DrawRectangleRec(sbar.bounds,sbar.windowbg);
+    DrawRectangleRounded(sbar.bounds,.1f,16,sbar.windowbg);
+    DrawRectangleRounded(sbar.searchbar,1,16,WHITE);
 }
 //play musicncg area
 void initPlay(){

@@ -37,7 +37,7 @@ int main(){
             ClearBackground(BLACK);
             DrawTexturePro(background,{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0},0.0f,WHITE);
             
-            // updateSearch(mouseimg);
+            updateSearch(mouseimg);
             drawPlay();
             drawSearch();
 
