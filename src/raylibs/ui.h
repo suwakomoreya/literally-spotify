@@ -141,6 +141,12 @@ inline void dragObjects(Vector2& mouse){
             activeDragBox = &playWin.bounds;
             activeDragOffset = &playWin.dragOffset;
         }
+        if(activeDragBox!= nullptr){
+            inertiaBox = activeDragBox;
+            dragVelocity = {0,0};
+            activeDragOffset->x = mouse.x - activeDragBox->x;
+            activeDragOffset->y = mouse.y - activeDragBox->y;
+        }
     }
 
     if(IsMouseButtonReleased(MOUSE_BUTTON_LEFT)){
@@ -162,12 +168,12 @@ inline void dragObjects(Vector2& mouse){
         activeDragBox->x += (targetX - activeDragBox->x) * t;
         activeDragBox->y += (targetY - activeDragBox->y) * t;
 
-        if(GetFrameTime() >0 ){
+        if(GetFrameTime() >0.0f ){
             dragVelocity.x = ((activeDragBox->x - oldx) / t)*5;
             dragVelocity.y = ((activeDragBox->y - oldy) / t)*5;
         }
     }
-    else{
+    else if(inertiaBox != nullptr){
         dragVelocity.x *= expf(-friction* GetFrameTime());
         dragVelocity.y *= expf(-friction* GetFrameTime());
 
