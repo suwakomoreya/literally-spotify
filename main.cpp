@@ -29,15 +29,15 @@ int main(){
     pullSongData();
     while(!WindowShouldClose()){
         mouseimg = GetMousePosition();
-        
+        dragObjects(mouseimg);
+        updatePlay(mouseimg);
         //header inits
 
         BeginDrawing();
             ClearBackground(BLACK);
             DrawTexturePro(background,{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0},0.0f,WHITE);
             
-            updatePlay(dragging,mouseimg);
-            updateSearch(dragging,mouseimg);
+            // updateSearch(mouseimg);
             drawPlay();
             drawSearch();
 

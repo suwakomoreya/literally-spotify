@@ -6,6 +6,9 @@
 int screenw = 1280;
 int screenh = 720;
 bool dragging = false;
+Rectangle* activeDragBox = nullptr; 
+Vector2* activeDragOffset = nullptr; 
+Rectangle* inertiaBox = nullptr; // which window shoudl keep moving 
 Vector2 dragVelocity = {0,0};
 
 Image songImage;
@@ -62,8 +65,8 @@ void initSearch(){
     sbar.bounds = {(static_cast<float>(screenw)/4),(static_cast<float>(screenh)/5),320,506};
 
 }
-void updateSearch(bool& dragging, Vector2 mouse){
-    dragObjects(sbar.bounds,dragging,sbar.dragOffset,mouse);
+void updateSearch(Vector2 mouse){
+    // dragObjects(sbar.bounds,dragging,sbar.dragOffset,mouse);
     
 }
 void drawSearch(){
@@ -81,8 +84,8 @@ void initPlay(){
     
 
 }
-void updatePlay(bool& dragging, Vector2 mouse ){
-    dragObjects(playWin.bounds,dragging,playWin.dragOffset,mouse);
+void updatePlay(Vector2 mouse ){
+    // dragObjects(playWin.bounds,dragging,playWin.dragOffset,mouse);
     playWin.backdrop = {(static_cast<float>(playWin.bounds.x)+23),(static_cast<float>(playWin.bounds.y)+20),439,332};
     playWin.menuBackdrop = {(static_cast<float>(playWin.backdrop.x-5)),(static_cast<float>(playWin.backdrop.y + playWin.backdrop.height + 5)),449,66};
     playWin.songArt = {(static_cast<float>(playWin.backdrop.x+20)),(static_cast<float>(playWin.backdrop.y+14)),395,306};
@@ -122,46 +125,53 @@ void drawPlay(){
 
 }
 
-inline void dragObjects(Rectangle& box, bool& dragging, Vector2& offset, Vector2& mouse){
+inline void dragObjects(Vector2& mouse){
     const float smooth = 20.0f; 
     const float friction = 7.0f;
     float t = 1.0f - expf(-smooth*GetFrameTime());
     
 
     if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
-        if(CheckCollisionPointRec(mouse,box)){
-            dragging = true;
-            dragVelocity = {0,0};
-            offset.x = mouse.x - box.x;
-            offset.y = mouse.y - box.y;
+        activeDragBox = nullptr; 
+        if(CheckCollisionPointRec(mouse,sbar.bounds)){
+            activeDragBox = &sbar.bounds;
+            activeDragOffset = &sbar.dragOffset;
+        }
+        else if (CheckCollisionPointRec(mouse,playWin.bounds)){
+            activeDragBox = &playWin.bounds;
+            activeDragOffset = &playWin.dragOffset;
         }
     }
-    if(IsMouseButtonReleased(MOUSE_BUTTON_LEFT)){
-        dragging = false;
-    }
-    if(dragging){
-        float oldx = box.x;
-        float oldy = box.y;
 
-        float targetX = mouse.x - offset.x;
-        float targetY = mouse.y - offset.y;
+    if(IsMouseButtonReleased(MOUSE_BUTTON_LEFT)){
+        activeDragBox = nullptr;
+    }
+    if(activeDragBox != nullptr){
+        float oldx = activeDragBox->x;
+        float oldy = activeDragBox->y;
+
+        float targetX = mouse.x - activeDragOffset->x;
+        float targetY = mouse.y - activeDragOffset->y;
         /*
         box.x = mouse.x - offset.x;
         box.y = mouse.y - offset.y;
-        */
+        
         box.x += (targetX - box.x)* t;
         box.y += (targetY - box.y) * t;
+        */
+        activeDragBox->x += (targetX - activeDragBox->x) * t;
+        activeDragBox->y += (targetY - activeDragBox->y) * t;
 
         if(GetFrameTime() >0 ){
-            dragVelocity.x = ((box.x - oldx) / t)*5;
-            dragVelocity.y = ((box.y - oldy) / t)*5;
+            dragVelocity.x = ((activeDragBox->x - oldx) / t)*5;
+            dragVelocity.y = ((activeDragBox->y - oldy) / t)*5;
         }
     }
     else{
         dragVelocity.x *= expf(-friction* GetFrameTime());
         dragVelocity.y *= expf(-friction* GetFrameTime());
 
-        box.x += dragVelocity.x * GetFrameTime();
-        box.y += dragVelocity.y * GetFrameTime();
+        inertiaBox->x += dragVelocity.x * GetFrameTime();
+        inertiaBox->y += dragVelocity.y * GetFrameTime();
     }
 }
