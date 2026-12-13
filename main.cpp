@@ -12,7 +12,7 @@ int main(){
     SetExitKey(KEY_ESCAPE);
     SetTargetFPS(60);
     HideCursor();
-    
+    userfont = LoadFont("assets/fonts/SpotifyMix-Bold.ttf");
     Vector2 mouseimg = {-100.0f,-100.0f};
     ImageBlurGaussian(&backgroundimage,10);
     Texture2D background = LoadTextureFromImage(backgroundimage);
@@ -33,7 +33,8 @@ int main(){
 
         BeginDrawing();
             ClearBackground(BLACK);
-            DrawTexture(background,0,0,WHITE);
+            DrawTexturePro(background,{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0},0.0f,WHITE);
+            
             updatePlay(dragging,mouseimg);
             drawPlay();
 

@@ -1,6 +1,7 @@
 #pragma once
 #include <raylib.h>
 #include <cmath>
+#include <string>
 int screenw = 1280;
 int screenh = 720;
 bool dragging = false;
@@ -18,7 +19,12 @@ struct playWindow{
     Rectangle menuBackdrop;
     Rectangle songArt;
     Rectangle timeBar;
-    float progres = .35f;
+    Rectangle progressBar;
+    float progress = .7f;
+    std::string Artist;
+
+    std::string Album;
+    std::string Song;
 
 };
 playWindow playWin;
@@ -32,6 +38,7 @@ void pullSongData(){
 
     ImageBlurGaussian(&songImage,3);
     playWin.songImageT = LoadTextureFromImage(songImage);
+
 }
 //play musicncg area
 void initPlay(){
@@ -39,14 +46,24 @@ void initPlay(){
     playWin.backdrop = {(static_cast<float>(playWin.bounds.x)+23),(static_cast<float>(playWin.bounds.y)+20),439,332};
     playWin.menuBackdrop = {(static_cast<float>(playWin.backdrop.x-5)),(static_cast<float>(playWin.backdrop.y)),449,66};
     playWin.songArt = {(static_cast<float>(playWin.backdrop.x+20)),(static_cast<float>(playWin.backdrop.y+14)),395,306};
-    playWin.timeBar = {(static_cast<float>(playWin.menuBackdrop.x+24)),(static_cast<float>(playWin.menuBackdrop.y+24)),12,405};
+    playWin.timeBar = {(static_cast<float>(playWin.menuBackdrop.x+13)),(static_cast<float>(playWin.menuBackdrop.y+40)),425,12};
+    playWin.progressBar = {playWin.timeBar.x,playWin.timeBar.y,playWin.timeBar.width,playWin.timeBar.height};
+
+    
+
 }
 void updatePlay(bool& dragging, Vector2 mouse ){
     dragObjects(playWin.bounds,dragging,playWin.dragOffset,mouse);
     playWin.backdrop = {(static_cast<float>(playWin.bounds.x)+23),(static_cast<float>(playWin.bounds.y)+20),439,332};
     playWin.menuBackdrop = {(static_cast<float>(playWin.backdrop.x-5)),(static_cast<float>(playWin.backdrop.y + playWin.backdrop.height + 5)),449,66};
     playWin.songArt = {(static_cast<float>(playWin.backdrop.x+20)),(static_cast<float>(playWin.backdrop.y+14)),395,306};
-    playWin.timeBar = {(static_cast<float>(playWin.menuBackdrop.x+24)),(static_cast<float>(playWin.menuBackdrop.y+24)),12,405};
+    playWin.timeBar = {(static_cast<float>(playWin.menuBackdrop.x+13)),(static_cast<float>(playWin.menuBackdrop.y+40)),425,12};
+    playWin.progressBar = {playWin.timeBar.x,playWin.timeBar.y,(playWin.timeBar.width * playWin.progress),playWin.timeBar.height};
+
+    //artist song and album updates will be w spotify api
+    playWin.Artist = "Wave To Earth";
+    playWin.Album = "0.02 Summer Flows";
+    playWin.Song = "Seasons";
 }
 void drawPlay(){
     DrawRectangleRec(playWin.bounds, playWin.windowbg);
@@ -62,7 +79,16 @@ void drawPlay(){
         static_cast<float>(playWin.songImageT.height)},
         playWin.songArt,{0,0},0.0f,{255,255,255,255}
     );
-    DrawRectanglePro(playWin.timeBar,{0,0},270,WHITE);
+    DrawRectangleRounded(playWin.timeBar,1.0f,16,{255,255,255,255});
+    DrawRectangleRounded(playWin.progressBar,1.0f,16, {199,255,252,255});
+
+    DrawTextEx(userfont,playWin.Artist.c_str(),{playWin.timeBar.x, playWin.menuBackdrop.y+10},15,.5f,{199,255,252,255});
+    DrawTextEx(userfont,TextFormat("%s : %s", playWin.Album.c_str(), playWin.Song.c_str()),{playWin.timeBar.x,playWin.menuBackdrop.y+23},15,.5f,{199,255,252,255});
+    //go back
+    DrawCircleV({playWin.timeBar.x + playWin.timeBar.width * 0.75f, playWin.timeBar.y - 20},13.0f,WHITE);
+    //play
+    DrawCircleV({})
+
 }
 
 void initSearch(){
