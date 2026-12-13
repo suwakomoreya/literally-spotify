@@ -26,11 +26,15 @@ void drawPlay(){
 
 inline void dragObjects(Rectangle& box, bool& dragging, Vector2& offset, Vector2& mouse){
     const float smooth = 20.0f; 
+    const float friction = 3.0f;
     float t = 1.0f - expf(-smooth*GetFrameTime());
+    Vector2 dragVelocity = {0,0};
+    
+
     if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
         if(CheckCollisionPointRec(mouse,box)){
             dragging = true;
-
+            dragVelocity = {0,0};
             offset.x = mouse.x - box.x;
             offset.y = mouse.y - box.y;
         }
@@ -39,6 +43,9 @@ inline void dragObjects(Rectangle& box, bool& dragging, Vector2& offset, Vector2
         dragging = false;
     }
     if(dragging){
+        float oldx = box.x;
+        float oldy = box.y;
+
         float targetX = mouse.x - offset.x;
         float targetY = mouse.y - offset.y;
         /*
@@ -47,5 +54,17 @@ inline void dragObjects(Rectangle& box, bool& dragging, Vector2& offset, Vector2
         */
         box.x += (targetX - box.x)* t;
         box.y += (targetY - box.y) * t;
+
+        if(GetFrameTime() >0 ){
+            dragVelocity.x = (box.x - oldx) / t;
+            dragVelocity.y = (box.y - oldy) / t;
+        }
+    }
+    else{
+        dragVelocity.x *= expf(-friction* GetFrameTime());
+        dragVelocity.y *= expf(-friction* GetFrameTime());
+
+        box.x += dragVelocity.x * GetFrameTime();
+        box.y += dragVelocity.y * GetFrameTime();
     }
 }
