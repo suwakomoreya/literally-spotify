@@ -1,7 +1,7 @@
 #include <raylib.h>
 // variables the user can edit to change how they like their program.
 
-Image backgroundimage = LoadImage("assets/wallpaper.png");
+Image backgroundimage = LoadImage("literally-spotify/assets/wallpaper.png");
 int albumblur;
 int backgroundblur;
 Font userfont;

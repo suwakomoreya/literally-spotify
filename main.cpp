@@ -4,19 +4,21 @@
 // #include <WebView2.h>
 
 // headers
-#include "src/raylibs/userVar.h"
+#include "src/raylibs/uservar.h"
 #include "src/raylibs/ui.h"
+#include <filesystem>
+#include <iostream>
 
 int main(){
     InitWindow(screenw,screenh,"spotioo");
     SetExitKey(KEY_ESCAPE);
     SetTargetFPS(60);
     HideCursor();
-    userfont = LoadFont("assets/fonts/SpotifyMix-Bold.ttf");
+    userfont = LoadFont("literally-spotify/assets/fonts/SpotifyMix-Bold.ttf");
     Vector2 mouseimg = {-100.0f,-100.0f};
     ImageBlurGaussian(&backgroundimage,10);
     Texture2D background = LoadTextureFromImage(backgroundimage);
-
+    std::cout << std::filesystem::current_path() << std::endl;
     if(background.id == 0){
         TraceLog(LOG_ERROR,"background failed to load");
     }

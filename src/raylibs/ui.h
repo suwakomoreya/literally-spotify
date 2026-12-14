@@ -16,7 +16,6 @@ struct playWindow{
     Rectangle bounds;
     Color windowbg = {0,0,255,0};
     Vector2 dragOffset;
-    
     Texture2D songImageT;
     Texture2D songArtT;
     Rectangle backdrop;
@@ -26,9 +25,17 @@ struct playWindow{
     Rectangle progressBar;
     float progress = .7f;
     std::string Artist;
-
+    
     std::string Album;
     std::string Song;
+
+    //saarch results
+    Rectangle viewarea;
+    float contentHeight = 1200.0f;
+    float scrolly = 0.0f;
+    float maxSCroll = contentHeight - viewarea.height;
+    float barWidth = 16.0f;
+
 
 };
 struct searchBar{
@@ -38,12 +45,14 @@ struct searchBar{
 
     Rectangle backdrop;
     Rectangle searchbar;
-    std::vector<std::string> results;
+
     float scrollOffset = 0.0f;
-    float contentHeight = 0.0f;
+    float contentheight = 0.0f;
+    std::vector<std::string> results;
     std::string query;
     bool focused = false;
-    
+    Texture2D searchButton;
+
 };
 playWindow playWin;
 searchBar sbar;
@@ -52,7 +61,7 @@ inline void dragObjects(Rectangle& box, bool& dragging, Vector2& offset, Vector2
 
 // currently will only carry hardcoded values since spoti sdk isnt implemented but future me take note
 void pullSongData(){
-    songImage = LoadImage("assets/songalbum.png");
+    songImage = LoadImage("literally-spotify/assets/songalbum.png");
     playWin.songArtT = LoadTextureFromImage(songImage);
 
     ImageBlurGaussian(&songImage,3);
@@ -64,16 +73,23 @@ void pullSongData(){
 void initSearch(){
     sbar.bounds = {(static_cast<float>(screenw)/4),(static_cast<float>(screenh)/5),320,506};
     sbar.searchbar = {(sbar.bounds.x+11),(sbar.bounds.y+11),300,56};
+    sbar.searchButton = LoadTexture("");
 }
 void updateSearch(Vector2 mouse){
-    // dragObjects(sbar.bounds,dragging,sbar.dragOffset,mouse);
-    
+    // dragObjects(sbar.bounds,dragging,sbar.dragOffset,mouse);.
     sbar.searchbar = {(sbar.bounds.x+11),(sbar.bounds.y+11),300,56};
+    
+    // 
+
 }
 void drawSearch(){
     DrawRectangleRounded(sbar.bounds,.1f,16,sbar.windowbg);
     DrawRectangleRounded(sbar.searchbar,1,16,WHITE);
+    
 }
+
+
+
 //play musicncg area
 void initPlay(){
     playWin.bounds = {(static_cast<float>(screenw))/3,(static_cast<float>(screenh))/5,480,435};
