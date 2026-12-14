@@ -18,6 +18,9 @@ struct trackInfo{
     std::string Artist;
     std::string Album;
     int trackId;
+
+    Rectangle bounds;
+
 };
 
 struct playWindow{
@@ -32,10 +35,6 @@ struct playWindow{
     Rectangle timeBar;
     Rectangle progressBar;
     float progress = .7f;
-    std::string Artist;
-    
-    std::string Album;
-    std::string Song;
 
     //saarch results
     Rectangle viewarea;
@@ -137,8 +136,10 @@ void drawSearchResults(){ // no more static cast bro that shits ANNOYING
     BeginScissorMode((int)sbar.resultsArea.x,(int)sbar.resultsArea.y,(int)sbar.resultsArea.width,(int)sbar.resultsArea.height);
     float y = sbar.resultsArea.y - sbar.scrollOffset;
     for(const auto& song : sbar.results){
-        DrawText(song.Trackname.c_str(),(int)sbar.resultsArea.x + 20, (int)y+15,18,textColor);
-        DrawLine(sbar.resultsArea.x,(int)y+30,sbar.resultsArea.width,0,BLACK);
+        
+        DrawText(song.Artist.c_str(),(int)sbar.resultsArea.x+ 20, (int)y+15,18,textColor);
+        DrawText(song.Trackname.c_str(),(int)sbar.resultsArea.x + 20, (int)y+35,18,textColor);
+        DrawLine(sbar.resultsArea.x, y+ sbar.rowHeight, sbar.resultsArea.x + sbar.resultsArea.width, y+ sbar.rowHeight, BLACK);
         y+=sbar.rowHeight;
         
     }
@@ -191,7 +192,7 @@ void initPlay(){
     
 
 }
-void updatePlay(Vector2 mouse ){
+void updatePlay(Vector2 mouse, const trackInfo& track ){
     // dragObjects(playWin.bounds,dragging,playWin.dragOffset,mouse);
     playWin.backdrop = {(static_cast<float>(playWin.bounds.x)+23),(static_cast<float>(playWin.bounds.y)+20),439,332};
     playWin.menuBackdrop = {(static_cast<float>(playWin.backdrop.x-5)),(static_cast<float>(playWin.backdrop.y + playWin.backdrop.height + 5)),449,66};
@@ -200,11 +201,11 @@ void updatePlay(Vector2 mouse ){
     playWin.progressBar = {playWin.timeBar.x,playWin.timeBar.y,(playWin.timeBar.width * playWin.progress),playWin.timeBar.height};
 
     //artist song and album updates will be w spotify api
-    playWin.Artist = "Wave To Earth";
-    playWin.Album = "0.02 Summer Flows";
-    playWin.Song = "Seasons";
+    track.Artist;// = "Wave To Earth";
+    track.Album; //= "0.02 Summer Flows";
+    track.Trackname;// = "Seasons";
 }
-void drawPlay(){
+void drawPlay(const trackInfo& track){
     DrawRectangleRec(playWin.bounds, playWin.windowbg);
     DrawTexturePro(playWin.songImageT,{0,0,
         static_cast<float>(playWin.songImageT.width),
@@ -221,8 +222,8 @@ void drawPlay(){
     DrawRectangleRounded(playWin.timeBar,1.0f,16,{255,255,255,255});
     DrawRectangleRounded(playWin.progressBar,1.0f,16, textColor);
 
-    DrawTextEx(userfont,playWin.Artist.c_str(),{playWin.timeBar.x, playWin.menuBackdrop.y+10},15,.5f,textColor);
-    DrawTextEx(userfont,TextFormat("%s : %s", playWin.Album.c_str(), playWin.Song.c_str()),{playWin.timeBar.x,playWin.menuBackdrop.y+23},15,.5f,textColor);
+    DrawTextEx(userfont,track.Artist.c_str(),{playWin.timeBar.x, playWin.menuBackdrop.y+10},15,.5f,textColor);
+    DrawTextEx(userfont,TextFormat("%s : %s", track.Album.c_str(), track.Trackname.c_str()),{playWin.timeBar.x,playWin.menuBackdrop.y+23},15,.5f,textColor);
     //go back
     DrawCircleV({playWin.timeBar.x + playWin.timeBar.width * 0.75f, playWin.timeBar.y - 20},13.0f,WHITE);
     //play (13 r * 2)

@@ -35,7 +35,7 @@ int main(){
     while(!WindowShouldClose()){
         mouseimg = GetMousePosition();
         dragObjects(mouseimg);
-        updatePlay(mouseimg);
+        updatePlay(mouseimg, sbar.results[0]);
         //header inits
 
         BeginDrawing();
@@ -43,7 +43,7 @@ int main(){
             DrawTexturePro(background,{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0},0.0f,{255,255,255,200});
             
             updateSearch(mouseimg);
-            drawPlay();
+            drawPlay(sbar.results[0]);
             drawSearch();
 
             if(!IsCursorOnScreen()){
