@@ -3,7 +3,7 @@ spotify clone (using raylibs cause i HATE qt).
 ---
 Music player (not done yet)
 Uses spotifys web sdk + api to play tracks using the users account
-
+Modular little tabs (move your ui around and have fun with it)
 ---
 ## Features:
 ### - Modular and draggable windows
@@ -18,16 +18,15 @@ Uses spotifys web sdk + api to play tracks using the users account
 How it works, (or will work):
 Raylibs acts as a frontend while it fetches user data and controls the tracks through the spotify api. It's basically your controller
 Webview2 acts as a messenger between Spotify's web sdk because audio can't be acquired from the api
-
 ---
 ## How to build
 ### Requirements:
-Windows
-MSYS2
-C++ 17 compiler
-Raylib
-Microsoft edge webview 2 runtime
-Microsoft webview 2 sdk
+-Windows
+-MSYS2
+-C++ 17 compiler
+-Raylib
+-Microsoft edge webview 2 runtime
+-Microsoft webview 2 sdk
 1. pacman -syu
     pacman -S --needed \
     mingw-w64-ucrt-x86_64-toolchain \
