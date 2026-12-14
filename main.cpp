@@ -14,7 +14,7 @@ int main(){
     SetExitKey(KEY_ESCAPE);
     SetTargetFPS(60);
     HideCursor();
-    userfont = LoadFont("literally-spotify/assets/fonts/SpotifyMix-Bold.ttf");
+    userfont = LoadFont("assets/fonts/SpotifyMix-Bold.ttf");
     Vector2 mouseimg = {-100.0f,-100.0f};
     ImageBlurGaussian(&backgroundimage,10);
     Texture2D background = LoadTextureFromImage(backgroundimage);
@@ -28,6 +28,9 @@ int main(){
 
     initPlay();
     initSearch();
+    for(int i =0; i<30;i++){
+        sbar.results.push_back({"Seasons","Wave to Earth", "0.02 Summer Flows", 4});
+    }
     pullSongData();
     while(!WindowShouldClose()){
         mouseimg = GetMousePosition();
@@ -37,7 +40,7 @@ int main(){
 
         BeginDrawing();
             ClearBackground(BLACK);
-            DrawTexturePro(background,{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0},0.0f,WHITE);
+            DrawTexturePro(background,{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0},0.0f,{255,255,255,200});
             
             updateSearch(mouseimg);
             drawPlay();

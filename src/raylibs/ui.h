@@ -13,6 +13,13 @@ Rectangle* inertiaBox = nullptr; // which window shoudl keep moving
 Vector2 dragVelocity = {0,0};
 
 Image songImage;
+struct trackInfo{
+    std::string Trackname;
+    std::string Artist;
+    std::string Album;
+    int trackId;
+};
+
 struct playWindow{
     Rectangle bounds;
     Color windowbg = {0,0,255,0};
@@ -58,7 +65,7 @@ struct searchBar{
     bool scrollBardragging =false;
     float scrollBardragoffset = 0.0f;
 
-    std::vector<std::string> results;
+    std::vector<trackInfo> results;
     std::string query;
     bool focused = false;
     Texture2D searchButton;
@@ -68,10 +75,10 @@ playWindow playWin;
 searchBar sbar;
 
 inline void dragObjects(Rectangle& box, bool& dragging, Vector2& offset, Vector2& mouse);
-
+void updateScrollBar();
 // currently will only carry hardcoded values since spoti sdk isnt implemented but future me take note
 void pullSongData(){
-    songImage = LoadImage("literally-spotify/assets/songalbum.png");
+    songImage = LoadImage("assets/songalbum.png");
     playWin.songArtT = LoadTextureFromImage(songImage);
 
     ImageBlurGaussian(&songImage,3);
@@ -83,7 +90,7 @@ void pullSongData(){
 void initSearch(){
     sbar.bounds = {(static_cast<float>(screenw)/4),(static_cast<float>(screenh)/5),320,506};
     sbar.searchbar = {(sbar.bounds.x+11),(sbar.bounds.y+11),300,56};
-    sbar.resultsArea = {sbar.bounds.x + 10, sbar.bounds.y + 10, 286, 410};
+    sbar.resultsArea = {sbar.searchbar.x+2, sbar.bounds.y + 80, 286, 410};
     sbar.scrollTrack = {sbar.resultsArea.x + sbar.resultsArea.width + 4, sbar.resultsArea.y,6,sbar.resultsArea.height};
 
     sbar.searchButton = LoadTexture("");
@@ -92,7 +99,7 @@ void updateSearch(Vector2 mouse){
     // dragObjects(sbar.bounds,dragging,sbar.dragOffset,mouse);.
     sbar.searchbar = {(sbar.bounds.x+11),(sbar.bounds.y+11),300,56};
     // do search above latuh
-    sbar.resultsArea = {sbar.bounds.x + 10, sbar.bounds.y + 10, 286, 410};
+    sbar.resultsArea = {sbar.searchbar.x+2, sbar.bounds.y + 80, 286, 410};
 
     sbar.scrollTrack = {sbar.resultsArea.x + sbar.resultsArea.width + 4, sbar.resultsArea.y,
         6,
@@ -105,11 +112,12 @@ void updateSearch(Vector2 mouse){
 
     }
     sbar.scrollOffset = std::clamp(sbar.scrollOffset, 0.0f, maxScroll);
-
+    /*
     if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)&&CheckCollisionPointRec(mouse, sbar.scrollThumb)){
         sbar.scrollBardragging = true;
         sbar.scrollBardragoffset = mouse.y - sbar.scrollThumb.x;
     }
+
     if(sbar.scrollBardragging && IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
         float newy = mouse.y - sbar.scrollBardragoffset;
         float trackmovement = sbar.scrollTrack.height - sbar.scrollThumb.height;
@@ -123,25 +131,33 @@ void updateSearch(Vector2 mouse){
     if(IsMouseButtonReleased(MOUSE_BUTTON_LEFT)){
         sbar.scrollBardragging = false;
     }
+        */
 }
 void drawSearchResults(){ // no more static cast bro that shits ANNOYING
     BeginScissorMode((int)sbar.resultsArea.x,(int)sbar.resultsArea.y,(int)sbar.resultsArea.width,(int)sbar.resultsArea.height);
     float y = sbar.resultsArea.y - sbar.scrollOffset;
     for(const auto& song : sbar.results){
-        DrawText(song.c_str(),(int)sbar.resultsArea.x + 5, (int)y+15,18,WHITE);
+        DrawText(song.Trackname.c_str(),(int)sbar.resultsArea.x + 20, (int)y+15,18,textColor);
+        DrawLine(sbar.resultsArea.x,(int)y+30,sbar.resultsArea.width,0,BLACK);
         y+=sbar.rowHeight;
+        
     }
     EndScissorMode();
 }
 void drawScrollBar(){
+    DrawRectangleRounded(sbar.resultsArea,0.1f,16,{255,255,255,125});
     DrawRectangleRounded(sbar.scrollTrack,1.0f,8,{50,50,50,150});
     DrawRectangleRounded(sbar.scrollThumb,1.0f,8,{199,255,252,255});
+    
 }
 void drawSearch(){
+    drawScrollBar();
+    drawSearchResults();
+    
     DrawRectangleRounded(sbar.bounds,.1f,16,sbar.windowbg);
     DrawRectangleRounded(sbar.searchbar,1,16,WHITE);
-    drawSearchResults();
-    drawScrollBar();
+    
+    
 }
 
 void updateScrollBar(){
@@ -203,10 +219,10 @@ void drawPlay(){
         playWin.songArt,{0,0},0.0f,{255,255,255,255}
     );
     DrawRectangleRounded(playWin.timeBar,1.0f,16,{255,255,255,255});
-    DrawRectangleRounded(playWin.progressBar,1.0f,16, {199,255,252,255});
+    DrawRectangleRounded(playWin.progressBar,1.0f,16, textColor);
 
-    DrawTextEx(userfont,playWin.Artist.c_str(),{playWin.timeBar.x, playWin.menuBackdrop.y+10},15,.5f,{199,255,252,255});
-    DrawTextEx(userfont,TextFormat("%s : %s", playWin.Album.c_str(), playWin.Song.c_str()),{playWin.timeBar.x,playWin.menuBackdrop.y+23},15,.5f,{199,255,252,255});
+    DrawTextEx(userfont,playWin.Artist.c_str(),{playWin.timeBar.x, playWin.menuBackdrop.y+10},15,.5f,textColor);
+    DrawTextEx(userfont,TextFormat("%s : %s", playWin.Album.c_str(), playWin.Song.c_str()),{playWin.timeBar.x,playWin.menuBackdrop.y+23},15,.5f,textColor);
     //go back
     DrawCircleV({playWin.timeBar.x + playWin.timeBar.width * 0.75f, playWin.timeBar.y - 20},13.0f,WHITE);
     //play (13 r * 2)
