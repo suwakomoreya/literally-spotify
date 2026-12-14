@@ -3,6 +3,7 @@
 #include <cmath>
 #include <string>
 #include <vector>
+#include <algorithm>
 int screenw = 1280;
 int screenh = 720;
 bool dragging = false;
@@ -45,9 +46,18 @@ struct searchBar{
 
     Rectangle backdrop;
     Rectangle searchbar;
+    //results
+    Rectangle resultsArea;
+    
+    Rectangle scrollTrack;
+    Rectangle scrollThumb;
 
     float scrollOffset = 0.0f;
     float contentheight = 0.0f;
+    float rowHeight = 60.0f;
+    bool scrollBardragging =false;
+    float scrollBardragoffset = 0.0f;
+
     std::vector<std::string> results;
     std::string query;
     bool focused = false;
@@ -73,22 +83,85 @@ void pullSongData(){
 void initSearch(){
     sbar.bounds = {(static_cast<float>(screenw)/4),(static_cast<float>(screenh)/5),320,506};
     sbar.searchbar = {(sbar.bounds.x+11),(sbar.bounds.y+11),300,56};
+    sbar.resultsArea = {sbar.bounds.x + 10, sbar.bounds.y + 10, 286, 410};
+    sbar.scrollTrack = {sbar.resultsArea.x + sbar.resultsArea.width + 4, sbar.resultsArea.y,6,sbar.resultsArea.height};
+
     sbar.searchButton = LoadTexture("");
 }
 void updateSearch(Vector2 mouse){
     // dragObjects(sbar.bounds,dragging,sbar.dragOffset,mouse);.
     sbar.searchbar = {(sbar.bounds.x+11),(sbar.bounds.y+11),300,56};
-    
-    // 
+    // do search above latuh
+    sbar.resultsArea = {sbar.bounds.x + 10, sbar.bounds.y + 10, 286, 410};
 
+    sbar.scrollTrack = {sbar.resultsArea.x + sbar.resultsArea.width + 4, sbar.resultsArea.y,
+        6,
+        sbar.resultsArea.height};
+    // 
+    updateScrollBar();
+    float maxScroll = std::max(0.0f,sbar.contentheight - sbar.resultsArea.height);
+    if(CheckCollisionPointRec(mouse,sbar.resultsArea)){
+        sbar.scrollOffset -= GetMouseWheelMove() * 30.0f;
+
+    }
+    sbar.scrollOffset = std::clamp(sbar.scrollOffset, 0.0f, maxScroll);
+
+    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)&&CheckCollisionPointRec(mouse, sbar.scrollThumb)){
+        sbar.scrollBardragging = true;
+        sbar.scrollBardragoffset = mouse.y - sbar.scrollThumb.x;
+    }
+    if(sbar.scrollBardragging && IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+        float newy = mouse.y - sbar.scrollBardragoffset;
+        float trackmovement = sbar.scrollTrack.height - sbar.scrollThumb.height;
+
+        newy =std::clamp(newy, sbar.scrollTrack.y,sbar.scrollTrack.y + trackmovement);
+        float percentage = trackmovement> 0 ? (newy - sbar.scrollTrack.y) / trackmovement : 0.0f;
+        sbar.scrollOffset = percentage * maxScroll;
+
+    }
+
+    if(IsMouseButtonReleased(MOUSE_BUTTON_LEFT)){
+        sbar.scrollBardragging = false;
+    }
+}
+void drawSearchResults(){ // no more static cast bro that shits ANNOYING
+    BeginScissorMode((int)sbar.resultsArea.x,(int)sbar.resultsArea.y,(int)sbar.resultsArea.width,(int)sbar.resultsArea.height);
+    float y = sbar.resultsArea.y - sbar.scrollOffset;
+    for(const auto& song : sbar.results){
+        DrawText(song.c_str(),(int)sbar.resultsArea.x + 5, (int)y+15,18,WHITE);
+        y+=sbar.rowHeight;
+    }
+    EndScissorMode();
+}
+void drawScrollBar(){
+    DrawRectangleRounded(sbar.scrollTrack,1.0f,8,{50,50,50,150});
+    DrawRectangleRounded(sbar.scrollThumb,1.0f,8,{199,255,252,255});
 }
 void drawSearch(){
     DrawRectangleRounded(sbar.bounds,.1f,16,sbar.windowbg);
     DrawRectangleRounded(sbar.searchbar,1,16,WHITE);
-    
+    drawSearchResults();
+    drawScrollBar();
 }
 
+void updateScrollBar(){
+    sbar.contentheight = sbar.results.size() * sbar.rowHeight;
+    float maxScroll = std::max(0.0f,sbar.contentheight - sbar.resultsArea.height);
 
+    if(sbar.contentheight <= sbar.resultsArea.height){
+        sbar.scrollThumb.height = sbar.scrollTrack.height;
+    } // scaling for the litlte thumby hting u scroll with so the more items there are, the smaler it gets
+    else{
+        sbar.scrollThumb.height= sbar.scrollTrack.height * (sbar.resultsArea.height / sbar.contentheight);
+    }
+    //valid lim
+    sbar.scrollOffset = std::clamp(sbar.scrollOffset,0.0f,maxScroll);
+    //trak
+    float scrollPercentage = maxScroll> 0 ? sbar.scrollOffset / maxScroll : 0.0f;
+    sbar.scrollThumb.x  = sbar.scrollTrack.x;
+    sbar.scrollThumb.y = sbar.scrollTrack.y + scrollPercentage * (sbar.scrollTrack.height - sbar.scrollThumb.height);
+    sbar.scrollThumb.width = sbar.scrollTrack.width;
+}
 
 //play musicncg area
 void initPlay(){
