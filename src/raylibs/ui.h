@@ -20,7 +20,7 @@ struct trackInfo{
     int trackId;
 
     Rectangle bounds;
-
+    bool hovered;
 };
 
 struct playWindow{
@@ -72,7 +72,7 @@ struct searchBar{
 };
 playWindow playWin;
 searchBar sbar;
-
+int trackId = 0;
 inline void dragObjects(Rectangle& box, bool& dragging, Vector2& offset, Vector2& mouse);
 void updateScrollBar();
 // currently will only carry hardcoded values since spoti sdk isnt implemented but future me take note
@@ -131,11 +131,34 @@ void updateSearch(Vector2 mouse){
         sbar.scrollBardragging = false;
     }
         */
+
+    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+        if(CheckCollisionPointRec(mouse,sbar.resultsArea)){
+            for(auto& song: sbar.results){
+                if(CheckCollisionPointRec(mouse,song.bounds)){
+                    trackId = song.trackId;
+                    break;
+                }
+            }
+        }
+    }
+    if(CheckCollisionPointRec(mouse,sbar.resultsArea)){
+        for(auto&song : sbar.results){
+            if(CheckCollisionPointRec(mouse,song.bounds)){
+                song.hovered = true;
+            }
+            else{
+                song.hovered = false;
+            }
+        }
+    }
 }
 void drawSearchResults(){ // no more static cast bro that shits ANNOYING
     BeginScissorMode((int)sbar.resultsArea.x,(int)sbar.resultsArea.y,(int)sbar.resultsArea.width,(int)sbar.resultsArea.height);
     float y = sbar.resultsArea.y - sbar.scrollOffset;
-    for(const auto& song : sbar.results){
+    for(auto& song : sbar.results){
+        song.bounds = {sbar.resultsArea.x, y, sbar.resultsArea.width, sbar.rowHeight};
+        DrawRectangleRec(song.bounds, song.hovered ? hoverTint : Color{255,255,255,125});
         
         DrawText(song.Artist.c_str(),(int)sbar.resultsArea.x+ 20, (int)y+15,18,textColor);
         DrawText(song.Trackname.c_str(),(int)sbar.resultsArea.x + 20, (int)y+35,18,textColor);
