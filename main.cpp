@@ -1,4 +1,5 @@
 #include <raylib.h>
+#include <curl/curl.h>
 // #include <windows.h>
 // #include <wrl.h>
 // #include <WebView2.h>

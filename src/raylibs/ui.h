@@ -1,5 +1,6 @@
 #pragma once
 #include <raylib.h>
+#include <curl/curl.h>
 #include <cmath>
 #include <string>
 #include <vector>
@@ -110,7 +111,7 @@ void updateSearch(Vector2 mouse){
         sbar.scrollOffset -= GetMouseWheelMove() * 30.0f;
 
     }
-    sbar.scrollOffset = std::clamp(sbar.scrollOffset, 0.0f, maxScroll);
+    sbar.scrollOffset = std::clamp(sbar.scrollOffset, 0.0f, maxScroll); // lims
     /*
     if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)&&CheckCollisionPointRec(mouse, sbar.scrollThumb)){
         sbar.scrollBardragging = true;
@@ -136,7 +137,8 @@ void updateSearch(Vector2 mouse){
         if(CheckCollisionPointRec(mouse,sbar.resultsArea)){
             for(auto& song: sbar.results){
                 if(CheckCollisionPointRec(mouse,song.bounds)){
-                    trackId = song.trackId;
+                    trackId = song.trackId; // switch w spotify api
+                        TraceLog(LOG_INFO, "track swap");
                     break;
                 }
             }
