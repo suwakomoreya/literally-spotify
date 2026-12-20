@@ -1,4 +1,5 @@
 #include <bits/stdc++.h>
+#include <stdlib.h>
 #include <iostream>
 #include <curl/curl.h>
 #include <sstream>
@@ -94,11 +95,31 @@ std::string SpotifyAuth::generateAuthURL(){
     curl_easy_cleanup(curl);
     return url.str();
 }
+void SpotifyAuth::openAuthpage(){
+    std::string url =generateAuthURL();
+    // crossplatform link opening (first time lowkey)
+    #ifdef _WIN32
+        std::string command = "start \"\" \"" +url + "\"";
+    #elif __APPLE__
+        std::string command = "open \""+ url +"\"";
+    else
+        std::string command = "xdg-open \""+url+"\"";
+    #endif
+    int result = std::system(command.c_str());
+    if(result!=0){
+        throw std::runtime_error("failed to open browser");
+
+    }
+}
 int main(){
     int a;
     SpotifyAuth auth("23bea16e2a8e479fb35233486ce6d8d4"); //clientidhere
     auth.initializePCKE();
+    auth.openAuthpage();
+    /*
     std::string url = auth.generateAuthURL();
     std::cout << url;
-    std::cin >> a;
+    */
+    // std::cin >> a;
+    return 0;
 }

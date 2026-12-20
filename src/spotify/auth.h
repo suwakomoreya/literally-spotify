@@ -5,8 +5,8 @@ class SpotifyAuth {
     public:
         SpotifyAuth(const std::string& clientID);
         void initializePCKE();
+        void openAuthpage();
         std::string generateAuthURL();
-
     private:
         std::string clientID;
         std::string redirectURI = "https://127.0.0.1:8888/callback";
