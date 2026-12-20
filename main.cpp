@@ -87,9 +87,11 @@ int main(){
             updateSearch(mouseimg);
             if(sbar.focused && IsKeyPressed(KEY_ENTER)&& !sbar.query.empty()&& spotify){
                 try{
-                    sbar.results = convertTracks(spotify->searchTracks(sbar.query));
+                    std::vector<SpotifyTrack> tracks = spotify->searchTracks(sbar.query);
+                    sbar.results = convertTracks(tracks);
                     sbar.scrollOffset = 0.0f;
                     updateScrollBar();
+                    sbar.focused =false;
 
                 }
                 catch(const std::exception& e){
@@ -99,7 +101,6 @@ int main(){
             if(!sbar.results.empty()){
                 drawPlay(sbar.results[0]);
             }
-            drawPlay(sbar.results[0]);
             drawSearch();
 
             if(!IsCursorOnScreen()){

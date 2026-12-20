@@ -119,9 +119,10 @@ void updateSearch(Vector2 mouse){
         if(IsKeyPressed(KEY_BACKSPACE)&& !sbar.query.empty()){
             sbar.query.pop_back();
         }
+        /*
         if(IsKeyPressed(KEY_ENTER)&& !sbar.query.empty()){
             sbar.focused = false;
-        }
+        }*/
     }
     // do search above latuh
     sbar.resultsArea = {sbar.searchbar.x+2, sbar.bounds.y + 80, 286, 410};
