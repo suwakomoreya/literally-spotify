@@ -12,22 +12,33 @@
 #include "openssl/sha.h"
 #include "openssl/evp.h"
 
-std::string SpotifyAuth::generatecodeVerifier(){
-    unsigned char randomBytes[64]; // generate a random key innawya (random64 string)
-    if(RAND_bytes(randomBytes, sizeof(randomBytes))!=1){
-        throw std::runtime_error("failed to gen rand bytes");
+std::string generateRandomString(size_t length, const std::string& charset){
+    std::string result;
+    while(result.size() < length){
+        unsigned char randomBytes[64];
+        if(RAND_bytes(randomBytes, sizeof(randomBytes))!=1){
+            throw std::runtime_error("failed to gen random bytes");
+        }
+        for (unsigned char byte : randomBytes){ //rejecting whatever creates modulobias
+            int limit = 256 - (256 % charset.size());
+            if(byte >= limit){
+                continue;
+            }
+            result += charset[byte% charset.size()];
+            if(result.size() == length){
+                break;
+            }
+        }
     }
+    return result;
+}
+std::string SpotifyAuth::generatecodeVerifier(){
     const char charset[]=
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
         "abcdefghijklmnopqrstuvwxyz"
         "0123456789-._~"; 
 
-    std::string verifier;
-
-    for(int i =0;i<64;i++){
-        verifier += charset[randomBytes[i]% 66];
-    }
-    return verifier;
+    return generateRandomString(64, charset);
 } // wont work for now cuz 256/66 is not disvisible... ill get to it later 
 std::string SpotifyAuth::generateCodeChallenge(const std::string& verifier){
     unsigned char hash[SHA256_DIGEST_LENGTH];
@@ -54,18 +65,8 @@ std::string SpotifyAuth::generateCodeChallenge(const std::string& verifier){
     return challenge;
 }
 void SpotifyAuth::initializePCKE(){ 
-    codeverifier = generatecodeVerifier(); //64 char verifier
-    codechallenge = generateCodeChallenge(codeverifier); // 43 char challenger
-    unsigned char randomState[32]; //allowed 32 char statae
-    if(RAND_bytes(randomState, sizeof(randomState))!=1){
-        throw std::runtime_error("failed to gen a state");
-
-    }
     const char charset[]="ABCDEFGHIJKLMNOPQRSTUVXYZ" "abcdefghijklmnopqrstuvxyz" "0123456789";
-    state.clear();
-    for(int i=0;i<32;i++){
-        state += charset[randomState[i] % 62];
-    }
+    state = generateRandomString(32, charset);
 }
 
 SpotifyAuth::SpotifyAuth(const std::string& clientID) : clientID(clientID){
@@ -105,8 +106,8 @@ void SpotifyAuth::openAuthpage(){
         std::string command = "start \"\" \"" +url + "\"";
     #elif __APPLE__
         std::string command = "open \""+ url +"\"";
-    else
-        std::string command = "xdg-open \""+url+"\"";
+    #else
+        std::string command = "xdg-open \"" + url + "\"";   
     #endif
     int result = std::system(command.c_str());
     if(result!=0){
@@ -179,7 +180,7 @@ SpotifyToken SpotifyAuth::exchCodeforToken(const std::string& code){
         "&redirect_uri=" + encode(redirectURI) +
         "&code_verifier=" + encode(codeverifier); //url, brings pkce together lowk
     //curl setopt to use this link
-    curl_easy_setopt(curl, CURLOPT_URL, "https://account.spotify.com/api/token"); 
+    curl_easy_setopt(curl, CURLOPT_URL, "https://accounts.spotify.com/api/token"); 
     curl_easy_setopt(curl, CURLOPT_POST, 1L);
     curl_easy_setopt(curl, CURLOPT_POSTFIELDS, postData.c_str());
     //call back written

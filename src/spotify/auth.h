@@ -16,7 +16,7 @@ class SpotifyAuth {
         SpotifyToken authenticate();
     private:
         std::string clientID;
-        std::string redirectURI = "https://127.0.0.1:8888/callback";
+        std::string redirectURI = "http://127.0.0.1:8888/callback";
         std::string codeverifier;
         std::string codechallenge;
         std::string state;

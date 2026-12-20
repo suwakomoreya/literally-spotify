@@ -16,6 +16,7 @@ void SpotifyAPI::getCurrentUser(){
     std::string response;
     struct curl_slist* headers = nullptr;
     headers = curl_slist_append(headers, ("authorization bearer: "+accessToken).c_str()); 
+    curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
     curl_easy_setopt(curl,CURLOPT_URL,"https://api.spotify.com/v1/me");
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, +[](char* ptr, size_t size, size_t nmemb, void* userdata){
         auto* data = static_cast<std::string*>(userdata);
