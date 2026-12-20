@@ -1,5 +1,7 @@
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
+#define NOGDI
+#define NOUSER
 #include <curl/curl.h>
 #include <raylib.h>
 #include "src/spotify/api.h"

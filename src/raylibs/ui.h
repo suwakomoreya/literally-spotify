@@ -80,15 +80,17 @@ SpotifyTrack currenttrack;
 bool hasCurrenttrack = false;
 std::string trackIdv = "0";
 inline void dragObjects(Rectangle& box, bool& dragging, Vector2& offset, Vector2& mouse);
+Texture2D downloadalbumart(const std::string& url);
 void updateScrollBar();
 // currently will only carry hardcoded values since spoti sdk isnt implemented but future me take note
 void pullSongData(){
     songImage = LoadImage("assets/songalbum.png");
+    // songimaget = LoadImage( )
+    // playWin.songArtT = LoadTextureFromImage(songImage);
     playWin.songArtT = LoadTextureFromImage(songImage);
-
-    ImageBlurGaussian(&songImage,3);
-    playWin.songImageT = LoadTextureFromImage(songImage);
-
+    // ImageBlurGaussian(&songImage,3);
+    playWin.songImageT = downloadalbumart(currenttrack.albumImageUrl); // LoadTextureFromImage(songImage);
+    // Texture2D songlol = downloadalbumart(currenttrack.albumImageUrl);
 }
 // pulling image data from memory from the given url (which is the albumurl from spotify and the selected track)
 Texture2D downloadalbumart(const std::string& url){
