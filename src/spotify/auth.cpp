@@ -215,7 +215,10 @@ SpotifyToken SpotifyAuth::exchCodeforToken(const std::string& code){
 }
 SpotifyToken SpotifyAuth::authenticate(){
     // gen verifier challenger and state
+
     initializePCKE();
+    codeverifier = generatecodeVerifier();
+    codechallenge = generateCodeChallenge(codeverifier);
     //open the auth page
     openAuthpage();
     

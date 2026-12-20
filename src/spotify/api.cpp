@@ -15,7 +15,7 @@ void SpotifyAPI::getCurrentUser(){
     
     std::string response;
     struct curl_slist* headers = nullptr;
-    headers = curl_slist_append(headers, ("authorization bearer: "+accessToken).c_str()); 
+    headers = curl_slist_append(headers, ("Authorization: Bearer "+accessToken).c_str()); 
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
     curl_easy_setopt(curl,CURLOPT_URL,"https://api.spotify.com/v1/me");
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, +[](char* ptr, size_t size, size_t nmemb, void* userdata){
@@ -34,10 +34,10 @@ void SpotifyAPI::getCurrentUser(){
     curl_easy_cleanup(curl);
 
     if(result != CURLE_OK){
-        throw std::runtime_error("spotify api request failed");
+        throw std::runtime_error("spotify api request failed: " + std::string(curl_easy_strerror(result)));
     }
     if(statusCode != 200){
-        throw std::runtime_error("spot api returned " + response);
+        throw std::runtime_error("spot api returned http" + std::to_string(statusCode) + ": " + response);
     }
     json user = json::parse(response);
     std::cout << "username: " << user.value("display_name", "Unknown") << '\n';

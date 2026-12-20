@@ -14,7 +14,7 @@
 
 int main(){
     int a;
-    
+    try{
         SpotifyAuth auth("23bea16e2a8e479fb35233486ce6d8d4"); //clientidhere
         SpotifyToken token = auth.authenticate();
         SpotifyAPI spotify(token);
@@ -24,12 +24,12 @@ int main(){
         std::cout << url;
         */
         std::cin >> a;
-    
-    /*
+    }
     catch(const std::exception& e){
         std::cerr << "auth error: " << e.what();
+        std::cin >> a;
         return 1;
     } // tteest
-    */
+    
     return 0;
 }
