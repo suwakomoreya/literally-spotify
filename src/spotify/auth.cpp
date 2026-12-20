@@ -65,5 +65,40 @@ void SpotifyAuth::initializePCKE(){
 }
 
 SpotifyAuth::SpotifyAuth(const std::string& clientID) : clientID(clientID){
+    initializePCKE(); 
+}
+std::string SpotifyAuth::generateAuthURL(){
     
+    CURL* curl = curl_easy_init();
+    if(!curl){
+        throw std::runtime_error("couldnt initialize libcurl");
+
+    }
+    std::string scope = "user-read-private user-read-email";
+    auto encode = [&](const std::string& value){ //url encodinbg
+        char* escaped = curl_easy_escape(curl,value.c_str(),value.length());
+
+        std::string result = escaped;
+        curl_free(escaped);
+        return result;
+    };
+    std::ostringstream url;
+    url << "https://accounts.spotify.com/authorize?" // url result
+        << "client_id=" << encode(clientID)
+        << "&response_type=code"
+        << "&redirect_uri=" << encode(redirectURI)
+        << "&code_challenge_method=S256"
+        << "&code_challenge=" << encode(codechallenge)
+        << "&state=" << encode(state)
+        << "&scope=" << encode(scope);
+    curl_easy_cleanup(curl);
+    return url.str();
+}
+int main(){
+    int a;
+    SpotifyAuth auth("23bea16e2a8e479fb35233486ce6d8d4"); //clientidhere
+    auth.initializePCKE();
+    std::string url = auth.generateAuthURL();
+    std::cout << url;
+    std::cin >> a;
 }
