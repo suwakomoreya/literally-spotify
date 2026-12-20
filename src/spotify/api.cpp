@@ -43,3 +43,20 @@ void SpotifyAPI::getCurrentUser(){
     std::cout << "username: " << user.value("display_name", "Unknown") << '\n';
     std::cout << "uid" << user.value("id","unknown") << '\n';
 }
+
+std::vector<SpotifyTrack> SpotifyAPI::searchTracks(const std::string& query){
+    CURL* curl = curl_easy_init();
+    if(!curl){
+        throw std::runtime_error("failed to init curl");
+    }
+    //encode search query, url-safe
+    char* encodedQuery = curl_easy_escape(curl, query.c_str(),static_cast<int>(query.length()));
+    if(!encodedQuery){
+        curl_easy_cleanup(curl);
+        throw std::runtime_error("failed to encode search query");
+    }
+    std::string urlQuery = encodedQuery;
+    curl_free(encodedQuery);
+    
+}
+
