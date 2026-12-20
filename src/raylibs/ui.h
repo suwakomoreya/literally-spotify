@@ -102,7 +102,7 @@ Texture2D downloadalbumart(const std::string& url){
     }
     curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writeImageData);
-    curl_easy_setopt(curl, CURLOPT_WRITEDATA, writeImageData);
+    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &imageData);
     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, 15L);
 

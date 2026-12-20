@@ -70,7 +70,7 @@ int main(){
     std::unique_ptr<SpotifyAPI> spotify;
     try{
         SpotifyAuth auth("23bea16e2a8e479fb35233486ce6d8d4"); //clientid
-        SpotifyAPI token = auth.authenticate();
+        SpotifyToken token = auth.authenticate();
         spotify = std::make_unique<SpotifyAPI>(token);
         spotify->getCurrentUser();
         sbar.results = convertTracks(spotify->searchTracks("starfall"));
