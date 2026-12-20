@@ -1,9 +1,10 @@
 #include <bits/stdc++.h>
 #include <stdlib.h>
 #include <iostream>
+#include "auth.h"
+#include "httplib.h"
 #include <curl/curl.h>
 #include <sstream>
-#include "auth.h"
 #include <openssl/rand.h>
 #include <stdexcept>
 #include "openssl/sha.h"
@@ -110,6 +111,41 @@ void SpotifyAuth::openAuthpage(){
         throw std::runtime_error("failed to open browser");
 
     }
+}
+std::string SpotifyAuth::receiveAuthcode(){
+    httplib::Server server;
+    std::string authorizationCode;
+    bool callbackreceived = false;
+    server.Get("/callback", [&](const httplib::Request& req,httplib::Response& res){
+        if(!req.has_param("state")){
+            res.status = 400;
+            res.set_content("missing state parameter", "text/plain");
+            return;
+        }
+        std::string returnedState = req.get_param_value("state");
+        if(returnedState != state){
+            res.status = 403;
+            res.set_content("invalid auth status", "text/plain");
+            return;
+        }
+        if(req.has_param("error")){
+            res.status = 400;
+            res.set_content("spotify authentication denied", "text/plain");
+            callbackreceived = true;
+            server.stop();
+            return;
+        }
+        if(!req.has_param("code")){
+            res.status = 400;
+            res.set_content("missing auth code", "text/plain");
+            return;
+        }
+        authorizationCode = req.get_param_value("code");
+        callbackreceived = true;
+        res.set_content("spotify auth successful, u can close this window", "text/plain");
+
+        server.stop();
+    });
 }
 int main(){
     int a;

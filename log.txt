@@ -1,0 +1,6 @@
+2nd half of oauth
+go listen to port 8888 which was my callback
+receive the http and extract code n state
+compare the states
+save the auth code for the token exchangfe
+urrggh im so slow rn

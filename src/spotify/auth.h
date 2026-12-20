@@ -6,6 +6,7 @@ class SpotifyAuth {
         SpotifyAuth(const std::string& clientID);
         void initializePCKE();
         void openAuthpage();
+        std::string receiveAuthcode();
         std::string generateAuthURL();
     private:
         std::string clientID;
