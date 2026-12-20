@@ -1,6 +1,8 @@
 #pragma once
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <curl/curl.h>
 #include <raylib.h>
-
 #include <cmath>
 #include <string>
 #include <vector>
@@ -88,8 +90,35 @@ void pullSongData(){
     playWin.songImageT = LoadTextureFromImage(songImage);
 
 }
-//srarch bar
+// pulling image data from memory from the given url (which is the albumurl from spotify and the selected track)
+Texture2D downloadalbumart(const std::string& url){
+    std::vector<unsigned char> imageData;
+    CURL* curl = curl_easy_init();
+    if(!curl){
+        throw std::runtime_error("failed to init curl");
+        return {};
+    }
+    curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writeImageData);
+    curl_easy_setopt(curl, CURLOPT_WRITEDATA, writeImageData);
+    curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 15L);
 
+    CURLcode result = curl_easy_perform(curl);
+    curl_easy_cleanup(curl);
+    if(result != CURLE_OK || imageData.empty()){
+        return{};
+    }
+
+    Image image = LoadImageFromMemory(".jpg",imageData.data(),imageData.size());
+    if(!IsImageValid(image)){
+        return{};
+    }
+    Texture2D texture = LoadTextureFromImage(image);
+    UnloadImage(image);
+    return texture;
+}
+//searchbar
 void initSearch(){
     sbar.bounds = {(static_cast<float>(screenw)/4),(static_cast<float>(screenh)/5),320,506};
     sbar.searchbar = {(sbar.bounds.x+11),(sbar.bounds.y+11),300,56};

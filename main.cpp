@@ -1,5 +1,6 @@
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
+#include <curl/curl.h>
 #include <raylib.h>
 #include "src/spotify/api.h"
 #include "src/spotify/auth.h"
@@ -18,6 +19,12 @@
 #include <future>
 #include <chrono>
 #include <optional>
+size_t writeImageData(char* ptr, size_t size, size_t nmemb, void* userdata){
+    auto* imageData = static_cast<std::vector<unsigned char>*>(userdata);
+    size_t totalsize = size*nmemb;
+    imageData->insert(imageData->end(),ptr, ptr+totalsize);
+    return totalsize;
+}
 // conversion 
 std::future<std::vector<trackInfo>> searchTask;
 bool searchrunning = false;

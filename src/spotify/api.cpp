@@ -104,11 +104,11 @@ std::vector<SpotifyTrack> SpotifyAPI::searchTracks(const std::string& query){
                     const auto& album = item["album"];
                     track.album = album.value("name","");
                     // ill write the code to pull the image here but i lowkey dont wanna adjust my ui..
-                    /*
+                    
                     if(album.contains("images") && !album["images"].empty()){
                         track.albumImageUrl = album["images"][0].value("url",""); 
                     }
-                    */
+                    
                 }
                 tracks.push_back(track);
             }
