@@ -3,6 +3,7 @@
 #include <iostream>
 #include "auth.h"
 #include "httplib.h"
+#include <nlohmann/json.hpp>
 #include <curl/curl.h>
 #include <sstream>
 #include <openssl/rand.h>
@@ -123,7 +124,7 @@ std::string SpotifyAuth::receiveAuthcode(){
             return;
         }
         std::string returnedState = req.get_param_value("state");
-        if(returnedState != state){
+        if(returnedState != state){ //make sure auth belongs to app
             res.status = 403;
             res.set_content("invalid auth status", "text/plain");
             return;
@@ -135,7 +136,7 @@ std::string SpotifyAuth::receiveAuthcode(){
             server.stop();
             return;
         }
-        if(!req.has_param("code")){
+        if(!req.has_param("code")){ // tempcode
             res.status = 400;
             res.set_content("missing auth code", "text/plain");
             return;
@@ -146,6 +147,69 @@ std::string SpotifyAuth::receiveAuthcode(){
 
         server.stop();
     });
+    if(!server.listen("127.0.0.1",8888)){
+        throw std::runtime_error("failed to start callback server");
+
+    }
+    if(!callbackreceived || authorizationCode.empty()){
+        throw std::runtime_error("spotify auth failed");
+    }
+    return authorizationCode;
+} //first pass calback, callbackreceived isnt really good for coordinating state across http handler and serv threads.. ill work on that later
+SpotifyToken SpotifyAuth::exchCodeforToken(const std::string& code){
+    CURL* curl = curl_easy_init();
+    if(!curl){
+        throw std::runtime_error("failed to init curl");
+    }
+    std::string response;   
+    auto encode = [&](const std::string& value){
+        char* escaped = curl_easy_escape(curl, value.c_str(), value.length()); //url encoding
+        if(!escaped){
+            throw std::runtime_error("url encode fail");
+        }
+        std::string result(escaped);
+        curl_free(escaped);
+        return result;
+    };
+
+    std::string postData = "client_id=" + encode(clientID) +
+        "&grant_type=authorization_code" +
+        "&code=" + encode(code) +
+        "&redirect_uri=" + encode(redirectURI) +
+        "&code_verifier=" + encode(codeverifier); //url, brings pkce together lowk
+    //curl setopt to use this link
+    curl_easy_setopt(curl, CURLOPT_URL, "https://account.spotify.com/api/token"); 
+    curl_easy_setopt(curl, CURLOPT_POST, 1L);
+    curl_easy_setopt(curl, CURLOPT_POSTFIELDS, postData.c_str());
+    //call back written
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, +[](char* ptr, size_t size, size_t nmemb, void* userdata){
+        auto* data = static_cast<std::string*>(userdata);
+        data-> append(ptr,size * nmemb);
+        return size * nmemb;
+    });
+    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
+
+    CURLcode result= curl_easy_perform(curl);
+    long statusCode =0;
+    curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &statusCode);
+    
+    curl_easy_cleanup(curl);
+    
+    if(result !=CURLE_OK){
+        throw std::runtime_error("Spotify HTTP request failed");
+    }
+    if(statusCode != 200){
+        throw std::runtime_error("spotify taken exchange failed: " + response);
+    }
+
+    auto json = nlohmann::json::parse(response);
+    SpotifyToken token;
+
+    token.accessToken = json.at("access_token").get<std::string>();
+    token.refreshToken = json.value("refresh_token","");
+    token.expiresIn = json.at("expires_in").get<int>();
+
+    return token;
 }
 int main(){
     int a;
