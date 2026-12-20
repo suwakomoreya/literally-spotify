@@ -1,5 +1,6 @@
 #include "api.h"
 #include <curl/curl.h>
+#include "models.h"
 #include <nlohmann/json.hpp>
 #include <iostream>
 #include <stdexcept>
@@ -45,6 +46,7 @@ void SpotifyAPI::getCurrentUser(){
 }
 
 std::vector<SpotifyTrack> SpotifyAPI::searchTracks(const std::string& query){
+    std::vector<SpotifyTrack> tracks;
     CURL* curl = curl_easy_init();
     if(!curl){
         throw std::runtime_error("failed to init curl");
@@ -57,6 +59,68 @@ std::vector<SpotifyTrack> SpotifyAPI::searchTracks(const std::string& query){
     }
     std::string urlQuery = encodedQuery;
     curl_free(encodedQuery);
-    
+    // headers
+    std::string authHeader = "Authorization: Bearer " + accessToken;
+    struct curl_slist* headers = nullptr;
+    headers = curl_slist_append(headers, authHeader.c_str());
+
+    curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writeCallback);
+
+    try{
+        // spotify lowkey only does 10 tracks every request but ill just get around this by doing it multiple times
+        for(int offset =0; offset< 30; offset += 10){
+            std::string response;
+            std::string url = "https://api.spotify.com/v1/search?q=" + urlQuery
+            + "&type=track&limit=10&offset=" + std::to_string(offset); 
+        
+            curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+            curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
+            CURLcode result = curl_easy_perform(curl);
+
+            if(result!= CURLE_OK){
+                throw std::runtime_error("spotify request failed "+ std::string(curl_easy_strerror(result)));
+            }
+            long statusCode;
+            curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &statusCode);
+
+            if(statusCode !=200){
+                throw std::runtime_error("spotify api returned http " + std::to_string(statusCode) + ": " + response);
+            }
+            // parse response
+            json data = json::parse(response);
+            // track result
+            for(const auto& item : data["tracks"]["items"]){
+                SpotifyTrack track;
+                track.name = item.value("name", "");
+                track.id = item.value("id", "");
+                track.uri = item.value("uri","");
+                //firstartist
+                if(!item["artists"].empty()){
+                    track.artist = item["artists"][0].value("name","");
+                }
+                //album info
+                if(item.contains("album")){
+                    const auto& album = item["album"];
+                    track.album = album.value("name","");
+                    // ill write the code to pull the image here but i lowkey dont wanna adjust my ui..
+                    /*
+                    if(album.contains("images") && !album["images"].empty()){
+                        track.albumImageUrl = album["images"][0].value("url",""); 
+                    }
+                    */
+                }
+                tracks.push_back(track);
+            }
+        }
+    }
+    catch(...){
+        curl_slist_free_all(headers);
+        curl_easy_cleanup(curl);
+        throw;
+    }
+    curl_slist_free_all(headers);
+    curl_easy_cleanup(curl);
+    return tracks;
 }
 
