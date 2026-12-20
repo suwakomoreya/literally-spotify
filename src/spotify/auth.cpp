@@ -1,0 +1,69 @@
+#include <bits/stdc++.h>
+#include <iostream>
+#include <curl/curl.h>
+#include <sstream>
+#include "auth.h"
+#include <openssl/rand.h>
+#include <stdexcept>
+#include "openssl/sha.h"
+#include "openssl/evp.h"
+
+std::string SpotifyAuth::generatecodeVerifier(){
+    unsigned char randomBytes[64]; // generate a random key innawya (random64 string)
+    if(RAND_bytes(randomBytes, sizeof(randomBytes))!=1){
+        throw std::runtime_error("failed to gen rand bytes");
+    }
+    const char charset[]=
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        "abcdefghijklmnopqrstuvwxyz"
+        "0123456789-._~"; 
+
+    std::string verifier;
+
+    for(int i =0;i<64;i++){
+        verifier += charset[randomBytes[i]% 66];
+    }
+    return verifier;
+} // wont work for now cuz 256/66 is not disvisible... ill get to it later 
+std::string SpotifyAuth::generateCodeChallenge(const std::string& verifier){
+    unsigned char hash[SHA256_DIGEST_LENGTH];
+    SHA256(reinterpret_cast<const unsigned char*> (verifier.c_str()),
+    verifier.length(),hash);
+    //base64 encode 256 hash
+    unsigned char encoded[EVP_ENCODE_LENGTH(SHA256_DIGEST_LENGTH)];
+    int length = EVP_EncodeBlock(encoded, hash, SHA256_DIGEST_LENGTH);
+    std::string challenge(reinterpret_cast<char*>(encoded), length);
+    //conversion to base64ur
+    for(char& c: challenge){
+        if(c == '+'){
+            c = '-';
+        }
+        else if(c == '/'){
+            c = '_';
+        }
+    }
+    //removep oadding
+    while(!challenge.empty()&& challenge.back() == '='){
+        challenge.pop_back();
+
+    }
+    return challenge;
+}
+void SpotifyAuth::initializePCKE(){ 
+    codeverifier = generatecodeVerifier(); //64 char verifier
+    codechallenge = generateCodeChallenge(codeverifier); // 43 char challenger
+    unsigned char randomState[32]; //allowed 32 char statae
+    if(RAND_bytes(randomState, sizeof(randomState))!=1){
+        throw std::runtime_error("failed to gen a state");
+
+    }
+    const char charset[]="ABCDEFGHIJKLMNOPQRSTUVXYZ" "abcdefghijklmnopqrstuvxyz" "0123456789";
+    state.clear();
+    for(int i=0;i<32;i++){
+        state += charset[randomState[i] % 62];
+    }
+}
+
+SpotifyAuth::SpotifyAuth(const std::string& clientID) : clientID(clientID){
+    
+}
