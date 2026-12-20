@@ -107,6 +107,7 @@ void updateSearch(Vector2 mouse){
     else if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
         sbar.focused = false;
     }
+
     if(sbar.focused){
         int key = GetCharPressed();
         while(key>0){
@@ -117,6 +118,9 @@ void updateSearch(Vector2 mouse){
         }
         if(IsKeyPressed(KEY_BACKSPACE)&& !sbar.query.empty()){
             sbar.query.pop_back();
+        }
+        if(IsKeyPressed(KEY_ENTER)&& !sbar.query.empty()){
+            sbar.focused = false;
         }
     }
     // do search above latuh
@@ -202,12 +206,11 @@ void drawScrollBar(){
     
 }
 void drawSearch(){
-    drawScrollBar();
-    drawSearchResults();
     
     DrawRectangleRounded(sbar.bounds,.1f,16,sbar.windowbg);
     DrawRectangleRounded(sbar.searchbar,1,16,WHITE);
-    
+    drawScrollBar();
+    drawSearchResults();
     
 }
 

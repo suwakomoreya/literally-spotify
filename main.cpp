@@ -4,6 +4,7 @@
 #include "src/spotify/api.h"
 #include "src/spotify/auth.h"
 #include "src/spotify/models.h"
+
 // #include <windows.h>
 // #include <wrl.h>
 // #include <WebView2.h>
@@ -13,6 +14,7 @@
 #include "src/raylibs/ui.h"
 #include <filesystem>
 #include <iostream>
+#include <memory>
 // conversion 
 std::vector<trackInfo> convertTracks(const std::vector<SpotifyTrack>& spotifyTracks){
     std::vector<trackInfo> results;
@@ -51,14 +53,13 @@ int main(){
 
     initPlay();
     initSearch();
+    std::unique_ptr<SpotifyAPI> spotify;
     try{
         SpotifyAuth auth("23bea16e2a8e479fb35233486ce6d8d4"); //clientid
         SpotifyAPI token = auth.authenticate();
-        SpotifyAPI spotify(token);
-        spotify.getCurrentUser();
-        std::string query = "starfall"; // lowk i didnt even finish the ui i realize
-        std::vector<SpotifyTrack> tracks = spotify.searchTracks(query);
-        sbar.results = convertTracks(tracks);
+        spotify = std::make_unique<SpotifyAPI>(token);
+        spotify->getCurrentUser();
+        sbar.results = convertTracks(spotify->searchTracks("starfall"));
     }
     catch(const std::exception& e){
         std::cerr << "spotify initialization fail: " << e.what() << std::endl;
@@ -70,8 +71,12 @@ int main(){
     pullSongData();
     while(!WindowShouldClose()){
         mouseimg = GetMousePosition();
+        if(!sbar.results.empty()){
+            updatePlay(mouseimg,sbar.results[0]);
+        }
+        
         dragObjects(mouseimg);
-        updatePlay(mouseimg, sbar.results[0]);
+        
         //header inits
 
         BeginDrawing();
@@ -80,6 +85,20 @@ int main(){
             {255,255,255,200});
             
             updateSearch(mouseimg);
+            if(sbar.focused && IsKeyPressed(KEY_ENTER)&& !sbar.query.empty()&& spotify){
+                try{
+                    sbar.results = convertTracks(spotify->searchTracks(sbar.query));
+                    sbar.scrollOffset = 0.0f;
+                    updateScrollBar();
+
+                }
+                catch(const std::exception& e){
+                    std::cerr << "search fail" << e.what() << std::endl;
+                }
+            }
+            if(!sbar.results.empty()){
+                drawPlay(sbar.results[0]);
+            }
             drawPlay(sbar.results[0]);
             drawSearch();
 
