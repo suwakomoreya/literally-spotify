@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <iostream>
 #include "auth.h"
+#include "api.h"
 #include "httplib.h"
 #include <nlohmann/json.hpp>
 #include <curl/curl.h>
@@ -211,15 +212,34 @@ SpotifyToken SpotifyAuth::exchCodeforToken(const std::string& code){
 
     return token;
 }
+SpotifyToken SpotifyAuth::authenticate(){
+    // gen verifier challenger and state
+    initializePCKE();
+    //open the auth page
+    openAuthpage();
+    
+    std::string code = receiveAuthcode();
+    SpotifyToken token = exchCodeforToken(code);
+    return token;
+}
+/*
 int main(){
     int a;
-    SpotifyAuth auth("23bea16e2a8e479fb35233486ce6d8d4"); //clientidhere
-    auth.initializePCKE();
-    auth.openAuthpage();
-    /*
-    std::string url = auth.generateAuthURL();
-    std::cout << url;
-    */
-    // std::cin >> a;
+    try{
+        SpotifyAuth auth("23bea16e2a8e479fb35233486ce6d8d4"); //clientidhere
+        SpotifyToken token = auth.authenticate();
+        SpotifyAPI spotify(token);
+        spotify.getCurrentUser();
+        /*
+        std::string url = auth.generateAuthURL();
+        std::cout << url;
+        
+        // std::cin >> a;
+    }
+    catch(const std::exception& e){
+        std::cerr << "auth error: " << e.what();
+        return 1;
+    } // tteest
     return 0;
 }
+*/

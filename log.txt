@@ -6,7 +6,17 @@ save the auth code for the token exchangfe
 urrggh im so slow rn
 
 POST https://accounts.spotify.com/api/token
+GET https://api.spotify.com/v1/me
 clientid
 granttype
 coderdirecturi
 codeverifier
+
+asked gpt about my code quality and how the process is
+"Our current implementation is a first-pass implementation. Before integrating it into spotioo, we need to verify:
+- Callback server lifecycle and thread safety.
+- Proper handling of Spotify authorization errors.
+- Token expiration and refresh.
+- Secure token storage.
+- HTTP error handling and timeouts.
+- Cross-platform browser launching."
