@@ -15,7 +15,12 @@
 #include <filesystem>
 #include <iostream>
 #include <memory>
+#include <future>
+#include <chrono>
+#include <optional>
 // conversion 
+std::future<std::vector<trackInfo>> searchTask;
+bool searchrunning = false;
 std::vector<trackInfo> convertTracks(const std::vector<SpotifyTrack>& spotifyTracks){
     std::vector<trackInfo> results;
     for(const auto& track : spotifyTracks){
@@ -85,7 +90,17 @@ int main(){
             {255,255,255,200});
             
             updateSearch(mouseimg);
-            if(sbar.focused && IsKeyPressed(KEY_ENTER)&& !sbar.query.empty()&& spotify){
+            //searching
+            if(sbar.focused && IsKeyPressed(KEY_ENTER)&& !sbar.query.empty()&& spotify && !searchrunning){
+                std::string query  = sbar.query;
+                searchTask = std::async(std::launch::async, [&, query](){
+                    std::vector<SpotifyTrack> tracks = spotify->searchTracks(query);
+                    return convertTracks(tracks);
+                });
+                searchrunning = true;
+                sbar.focused = false;
+            }
+            if(searchrunning&& searchTask.wait_for(std::chrono::seconds(0)) == std::future_status::ready){
                 try{
                     std::vector<SpotifyTrack> tracks = spotify->searchTracks(sbar.query);
                     sbar.results = convertTracks(tracks);
@@ -97,7 +112,9 @@ int main(){
                 catch(const std::exception& e){
                     std::cerr << "search fail" << e.what() << std::endl;
                 }
+                searchrunning= false;
             }
+            
             if(!sbar.results.empty()){
                 drawPlay(sbar.results[0]);
             }

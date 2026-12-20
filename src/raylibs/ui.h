@@ -74,6 +74,8 @@ struct searchBar{
 };
 playWindow playWin;
 searchBar sbar;
+SpotifyTrack currenttrack;
+bool hasCurrenttrack = false;
 std::string trackIdv = "0";
 inline void dragObjects(Rectangle& box, bool& dragging, Vector2& offset, Vector2& mouse);
 void updateScrollBar();
@@ -163,8 +165,16 @@ void updateSearch(Vector2 mouse){
         if(CheckCollisionPointRec(mouse,sbar.resultsArea)){
             for(auto& song: sbar.results){
                 if(CheckCollisionPointRec(mouse,song.bounds)){
-                    trackIdv = song.trackId; // switch w spotify api
-                        TraceLog(LOG_INFO, "track swap");
+                    currenttrack.name = song.Trackname;
+                    currenttrack.id = song.trackId; // switch w spotify api
+                    currenttrack.artist = song.Artist;
+                    currenttrack.album = song.Album;
+                    currenttrack.id = song.trackId;
+                    currenttrack.uri = song.uri;
+                    currenttrack.albumImageUrl = song.albumimageurl;
+                    hasCurrenttrack = true;
+                    TraceLog(LOG_INFO, "track swap");
+                    
                     break;
                 }
             }
@@ -276,9 +286,9 @@ void drawPlay(const trackInfo& track){
     DrawRectangleRounded(playWin.timeBar,1.0f,16,{255,255,255,255});
     DrawRectangleRounded(playWin.progressBar,1.0f,16, textColor);
 
-    DrawTextEx(userfont,track.Artist.c_str(),{playWin.timeBar.x, playWin.menuBackdrop.y+10},15,.5f,textColor);
-    DrawTextEx(userfont,TextFormat("%s : %s", track.Album.c_str(),
-    track.Trackname.c_str()),{playWin.timeBar.x,playWin.menuBackdrop.y+23},15,.5f,textColor);
+    DrawTextEx(userfont,currenttrack.artist.c_str(),{playWin.timeBar.x, playWin.menuBackdrop.y+10},15,.5f,textColor);
+    DrawTextEx(userfont,TextFormat("%s : %s", currenttrack.album.c_str(),
+    currenttrack.name.c_str()),{playWin.timeBar.x,playWin.menuBackdrop.y+23},15,.5f,textColor);
     //go back
     DrawCircleV({playWin.timeBar.x + playWin.timeBar.width * 0.75f, playWin.timeBar.y - 20},13.0f,WHITE);
     //play (13 r * 2)
