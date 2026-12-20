@@ -40,7 +40,7 @@ int main(){
 
         BeginDrawing();
             ClearBackground(BLACK);
-            DrawTexturePro(background,{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0},0.0f,{255,255,255,200});
+            DrawTexturePro(background,{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0},0.0f,{255,255,255,255});
             
             updateSearch(mouseimg);
             drawPlay(sbar.results[0]);

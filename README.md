@@ -39,3 +39,14 @@ Webview2 acts as a messenger between Spotify's web sdk because audio can't be ac
 3. git clone https://github.com/suwakomoreya/literally-spotify.git
 cd literally-spotify
 4. g++ main.cpp -o main.exe -lraylib -lopengl32 -lgdi32 -lwinmm
+
+## Making a shareable release
+Run `build_release.ps1` (needs the MSYS2 UCRT64 toolchain from above). It builds
+`builds/release/literally-spotify.exe`, copies the DLLs the exe actually needs
+(libraylib, glfw3, libwinpthread), bundles `assets/`, and zips everything to
+`builds/literally-spotify-win64.zip`. That folder is self-contained: no MSYS2,
+no compiler, nothing to install except the WebView2 runtime.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build_release.ps1
+```
