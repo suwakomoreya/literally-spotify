@@ -1,5 +1,8 @@
 #include <raylib.h>
 #include <curl/curl.h>
+#include "src/spotify/api.h"
+#include "src/spotify/auth.h"
+#include "src/spotify/models.h"
 // #include <windows.h>
 // #include <wrl.h>
 // #include <WebView2.h>
@@ -9,7 +12,25 @@
 #include "src/raylibs/ui.h"
 #include <filesystem>
 #include <iostream>
-
+// conversion 
+std::vector<trackInfo> convertTracks(const std::vector<SpotifyTrack>& spotifyTracks){
+    std::vector<trackInfo> results;
+    for(const auto& track : spotifyTracks){
+        trackInfo uiTrack{};
+        uiTrack.Trackname = track.name;
+        uiTrack.Artist =track.artist;
+        uiTrack.Album = track.album;
+        uiTrack.trackId = track.id;
+        uiTrack.uri = track.uri;
+        
+        uiTrack.albumimageurl = track.albumImageUrl;
+        uiTrack.bounds = {0,0,0,0};
+        uiTrack.hovered = false;
+        
+        results.push_back(uiTrack);
+    }
+    return results;
+}
 int main(){
     InitWindow(screenw,screenh,"spotioo");
     SetExitKey(KEY_ESCAPE);
@@ -29,9 +50,22 @@ int main(){
 
     initPlay();
     initSearch();
-    for(int i =0; i<30;i++){
-        sbar.results.push_back({"Seasons","Wave to Earth", "0.02 Summer Flows", 4});
+    try{
+        SpotifyAuth auth("23bea16e2a8e479fb35233486ce6d8d4"); //clientid
+        SpotifyAPI token = auth.authenticate();
+        SpotifyAPI spotify(token);
+        spotify.getCurrentUser();
+        std::string query = "keshi"; // lowk i didnt even finish the ui i realize
+        std::vector<SpotifyTrack> tracks = spotify.searchTracks(query);
+        sbar.results = convertTracks(tracks);
     }
+    catch(const std::exception& e){
+        std::cerr << "spotify initialization fail: " << e.what() << std::endl;
+    }
+    /* hardcoded  results
+    for (int i =0; i<30;i++){
+        sbar.results.push_back({"Seasons","Wave to Earth", "0.02 Summer Flows", 4});
+    }*/
     pullSongData();
     while(!WindowShouldClose()){
         mouseimg = GetMousePosition();

@@ -18,8 +18,9 @@ struct trackInfo{
     std::string Trackname;
     std::string Artist;
     std::string Album;
-    int trackId;
-
+    std::string trackId;
+    std::string uri;
+    std::string albumimageurl;
     Rectangle bounds;
     bool hovered;
 };
