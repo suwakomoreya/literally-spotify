@@ -1,6 +1,6 @@
 #pragma once
 #include <raylib.h>
-#include <curl/curl.h>
+
 #include <cmath>
 #include <string>
 #include <vector>
@@ -74,7 +74,7 @@ struct searchBar{
 };
 playWindow playWin;
 searchBar sbar;
-int trackId = 0;
+std::string trackIdv = "0";
 inline void dragObjects(Rectangle& box, bool& dragging, Vector2& offset, Vector2& mouse);
 void updateScrollBar();
 // currently will only carry hardcoded values since spoti sdk isnt implemented but future me take note
@@ -99,6 +99,26 @@ void initSearch(){
 void updateSearch(Vector2 mouse){
     // dragObjects(sbar.bounds,dragging,sbar.dragOffset,mouse);.
     sbar.searchbar = {(sbar.bounds.x+11),(sbar.bounds.y+11),300,56};
+    if(CheckCollisionPointRec(mouse,sbar.searchbar)){
+        if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+            sbar.focused = true;
+        }
+    }
+    else if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+        sbar.focused = false;
+    }
+    if(sbar.focused){
+        int key = GetCharPressed();
+        while(key>0){
+            if(key>=32&&key<=125){
+                sbar.query += (char)key;
+            }
+            key = GetCharPressed();
+        }
+        if(IsKeyPressed(KEY_BACKSPACE)&& !sbar.query.empty()){
+            sbar.query.pop_back();
+        }
+    }
     // do search above latuh
     sbar.resultsArea = {sbar.searchbar.x+2, sbar.bounds.y + 80, 286, 410};
 
@@ -138,7 +158,7 @@ void updateSearch(Vector2 mouse){
         if(CheckCollisionPointRec(mouse,sbar.resultsArea)){
             for(auto& song: sbar.results){
                 if(CheckCollisionPointRec(mouse,song.bounds)){
-                    trackId = song.trackId; // switch w spotify api
+                    trackIdv = song.trackId; // switch w spotify api
                         TraceLog(LOG_INFO, "track swap");
                     break;
                 }
@@ -157,6 +177,10 @@ void updateSearch(Vector2 mouse){
     }
 }
 void drawSearchResults(){ // no more static cast bro that shits ANNOYING
+    if(sbar.query.empty() && !sbar.focused){
+        DrawText("Search spotify...", sbar.searchbar.x +12,sbar.searchbar.y+12,18,textColor);
+    }
+    DrawText(sbar.query.c_str(),sbar.searchbar.x+12,sbar.searchbar.y+12,18,textColor);
     BeginScissorMode((int)sbar.resultsArea.x,(int)sbar.resultsArea.y,(int)sbar.resultsArea.width,(int)sbar.resultsArea.height);
     float y = sbar.resultsArea.y - sbar.scrollOffset;
     for(auto& song : sbar.results){
@@ -249,7 +273,8 @@ void drawPlay(const trackInfo& track){
     DrawRectangleRounded(playWin.progressBar,1.0f,16, textColor);
 
     DrawTextEx(userfont,track.Artist.c_str(),{playWin.timeBar.x, playWin.menuBackdrop.y+10},15,.5f,textColor);
-    DrawTextEx(userfont,TextFormat("%s : %s", track.Album.c_str(), track.Trackname.c_str()),{playWin.timeBar.x,playWin.menuBackdrop.y+23},15,.5f,textColor);
+    DrawTextEx(userfont,TextFormat("%s : %s", track.Album.c_str(),
+    track.Trackname.c_str()),{playWin.timeBar.x,playWin.menuBackdrop.y+23},15,.5f,textColor);
     //go back
     DrawCircleV({playWin.timeBar.x + playWin.timeBar.width * 0.75f, playWin.timeBar.y - 20},13.0f,WHITE);
     //play (13 r * 2)
@@ -267,6 +292,11 @@ inline void dragObjects(Vector2& mouse){
 
     if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
         activeDragBox = nullptr; 
+        // if mouse is clicking a button or something
+        // bool oversearchInput = CheckCollisionPointRec(mouse, sbar.searchbar);
+
+
+
         if(CheckCollisionPointRec(mouse,sbar.bounds)){
             activeDragBox = &sbar.bounds;
             activeDragOffset = &sbar.dragOffset;

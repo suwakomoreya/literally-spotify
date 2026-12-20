@@ -1,5 +1,6 @@
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
 #include <raylib.h>
-#include <curl/curl.h>
 #include "src/spotify/api.h"
 #include "src/spotify/auth.h"
 #include "src/spotify/models.h"
@@ -55,7 +56,7 @@ int main(){
         SpotifyAPI token = auth.authenticate();
         SpotifyAPI spotify(token);
         spotify.getCurrentUser();
-        std::string query = "keshi"; // lowk i didnt even finish the ui i realize
+        std::string query = "starfall"; // lowk i didnt even finish the ui i realize
         std::vector<SpotifyTrack> tracks = spotify.searchTracks(query);
         sbar.results = convertTracks(tracks);
     }
@@ -75,7 +76,8 @@ int main(){
 
         BeginDrawing();
             ClearBackground(BLACK);
-            DrawTexturePro(background,{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0},0.0f,{255,255,255,255});
+            DrawTexturePro(background,{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0},0.0f,
+            {255,255,255,200});
             
             updateSearch(mouseimg);
             drawPlay(sbar.results[0]);

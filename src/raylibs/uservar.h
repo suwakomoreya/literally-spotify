@@ -7,6 +7,6 @@ Font userfont;
 Color mousecolor = BLACK; 
 Color baseColor = BLUE;
 Color windowColor = WHITE;
-Color textColor = {199,255,252,255};
+Color textColor = {159,215,212,255};
 Color hoverTint = {0,0,0,100};
 // Color windowBg = {}
