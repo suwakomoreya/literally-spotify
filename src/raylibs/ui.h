@@ -80,7 +80,7 @@ SpotifyTrack currenttrack;
 bool hasCurrenttrack = false;
 std::string trackIdv = "0";
 inline void dragObjects(Rectangle& box, bool& dragging, Vector2& offset, Vector2& mouse);
-Texture2D downloadalbumart(const std::string& url);
+// Texture2D downloadalbumart(const std::string& url);
 void updateScrollBar();
 // currently will only carry hardcoded values since spoti sdk isnt implemented but future me take note
 void pullSongData(){
@@ -88,11 +88,13 @@ void pullSongData(){
     // songimaget = LoadImage( )
     // playWin.songArtT = LoadTextureFromImage(songImage);
     playWin.songArtT = LoadTextureFromImage(songImage);
+    playWin.songImageT = LoadTextureFromImage(songImage);
     // ImageBlurGaussian(&songImage,3);
-    playWin.songImageT = downloadalbumart(currenttrack.albumImageUrl); // LoadTextureFromImage(songImage);
+   //  playWin.songImageT = downloadalbumart(currenttrack.albumImageUrl); // LoadTextureFromImage(songImage);
     // Texture2D songlol = downloadalbumart(currenttrack.albumImageUrl);
+    UnloadImage(songImage);
 }
-// pulling image data from memory from the given url (which is the albumurl from spotify and the selected track)
+/*// pulling image data from memory from the given url (which is the albumurl from spotify and the selected track)
 Texture2D downloadalbumart(const std::string& url){
     std::vector<unsigned char> imageData;
     CURL* curl = curl_easy_init();
@@ -119,7 +121,7 @@ Texture2D downloadalbumart(const std::string& url){
     Texture2D texture = LoadTextureFromImage(image);
     UnloadImage(image);
     return texture;
-}
+}*/
 //searchbar
 void initSearch(){
     sbar.bounds = {(static_cast<float>(screenw)/4),(static_cast<float>(screenh)/5),320,506};
@@ -302,10 +304,10 @@ void updatePlay(Vector2 mouse, const trackInfo& track ){
 }
 void drawPlay(const trackInfo& track){
     DrawRectangleRec(playWin.bounds, playWin.windowbg);
-    DrawTexturePro(playWin.songImageT,{0,0,
-        static_cast<float>(playWin.songImageT.width),
-        static_cast<float>(playWin.songImageT.height)},
-        playWin.bounds,{0,0},0.0f,{255,255,255,100});
+    DrawTexturePro(playWin.songArtT,{0,0,
+        static_cast<float>(playWin.songArtT.width),
+        static_cast<float>(playWin.songArtT.height)},
+        playWin.songArt,{0,0},0.0f,{255,255,255,100});
     DrawRectangleRec(playWin.backdrop, {255,255,255,163});
     DrawRectangleRec(playWin.menuBackdrop, {255,255,255,163});
     DrawTexturePro(playWin.songArtT,{

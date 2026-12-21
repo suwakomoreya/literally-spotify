@@ -22,8 +22,9 @@
 #include <chrono>
 #include <optional>
 size_t writeImageData(char* ptr, size_t size, size_t nmemb, void* userdata){
-    auto* imageData = static_cast<std::vector<unsigned char>*>(userdata);
     size_t totalsize = size*nmemb;
+    std::vector<unsigned char>* imageData = static_cast<std::vector<unsigned char>*>(userdata);
+    
     imageData->insert(imageData->end(),ptr, ptr+totalsize);
     return totalsize;
 }
@@ -48,6 +49,40 @@ std::vector<trackInfo> convertTracks(const std::vector<SpotifyTrack>& spotifyTra
     }
     return results;
 }
+/*size_t writeImageData(char* ptr, size_t size, size_t nmemb,void* userdata){
+    auto* imagedata = static_cast<std::vector<unsigned char>*>(userdata);
+    size_t totalsize = size* nmemb;
+    imagedata->insert(imagedata->end(), ptr, ptr + totalsize);
+
+    return totalsize;
+}*/
+Texture2D downloadalbumart(const std::string& url){
+    if(url.empty()) return{};
+    std::vector<unsigned char> imagedata;
+    CURL* curl = curl_easy_init();
+    if(!curl) return{};
+
+    curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writeImageData);
+    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &imagedata);
+    curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION,1L);
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 15L);
+    CURLcode result = curl_easy_perform(curl);
+
+    long statuscode = 0;
+    curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &statuscode);
+    curl_easy_cleanup(curl);
+    if(result != CURLE_OK || statuscode < 200 || statuscode >= 300 || imagedata.empty()){
+        return{};
+    }
+    Image image = LoadImageFromMemory(".jpg", imagedata.data(), static_cast<int>(imagedata.size()));
+    ImageBlurGaussian(&image,3);
+    Texture2D texture = LoadTextureFromImage(image);
+    UnloadImage(image);
+    return texture;
+}
+std::string loadedarturl;
+
 int main(){
     InitWindow(screenw,screenh,"spotioo");
     SetExitKey(KEY_ESCAPE);
@@ -99,6 +134,16 @@ int main(){
             {255,255,255,200});
             
             updateSearch(mouseimg);
+            if(hasCurrenttrack&& !currenttrack.albumImageUrl.empty() && currenttrack.albumImageUrl != loadedarturl){
+                Texture2D newart = downloadalbumart(currenttrack.albumImageUrl);
+                if(newart.id ==0){
+                    if(playWin.songArtT.id !=0){
+                        UnloadTexture(playWin.songArtT);
+                    }
+                    playWin.songArtT = newart;
+                    loadedarturl = currenttrack.albumImageUrl;
+                }
+            }
             //searching
             if(sbar.focused && IsKeyPressed(KEY_ENTER)&& !sbar.query.empty()&& spotify && !searchrunning){
                 std::string query  = sbar.query;

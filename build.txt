@@ -1,1 +1,16 @@
 g++ main.cpp -o main.exe -lraylib -lopengl32 -lgdi32 -lwinmm
+
+clang++ -std=c++17 \
+-Iinclude \
+-I/opt/local/include \
+main.cpp \
+src/spotify/auth.cpp \
+src/spotify/api.cpp \
+-o spotioo \
+-L/usr/local/lib \
+-L/opt/local/lib \
+-lraylib -lcurl -lssl -lcrypto \
+-framework Cocoa \
+-framework OpenGL \
+-framework IOKit \
+-framework CoreVideo
