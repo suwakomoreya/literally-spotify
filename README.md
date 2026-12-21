@@ -13,10 +13,13 @@ Modular little tabs (move your ui around and have fun with it)
 ##Libraries used:
 ### Raylibs 
 ### Libcurl (willuse)
+### Openssl 
 ### Webview 2
 ---
 How it works, (or will work):
 Raylibs acts as a frontend while it fetches user data and controls the tracks through the spotify api. It's basically your controller
+Openssl helps with the oauth sha256 authentication using pcke that spotify uses so users can connect their account.
+Libcurl pulls data from the spotify api and is parsed through nlohmann json. Raylibs will display this data
 Webview2 acts as a messenger between Spotify's web sdk because audio can't be acquired from the api
 ---
 ## How to build
@@ -25,6 +28,9 @@ Webview2 acts as a messenger between Spotify's web sdk because audio can't be ac
 -MSYS2
 -C++ 17 compiler
 -Raylib
+-Openssl
+-Libcurl
+-Nlohmann json  
 -Microsoft edge webview 2 runtime
 -Microsoft webview 2 sdk
 1. pacman -syu

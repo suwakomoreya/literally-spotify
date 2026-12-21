@@ -330,14 +330,26 @@ void drawSearchResults(){ // no more static cast bro that shits ANNOYING
 }
 void drawScrollBar(){
     DrawRectangleRounded(sbar.resultsArea,0.1f,16,{255,255,255,125});
-    DrawRectangleRounded(sbar.scrollTrack,1.0f,8,{50,50,50,150});
-    DrawRectangleRounded(sbar.scrollThumb,1.0f,8,{199,255,252,255});
+    float widen = 2.0f*sbar.trackhover;
+    Rectangle track = {sbar.scrollTrack.x - widen, sbar.scrollTrack.y, sbar.scrollTrack.width + widen *2, sbar.scrollTrack.height};
+    Rectangle thumb {sbar.scrollThumb.x - widen, sbar.scrollThumb.y, sbar.scrollThumb.width + widen * 2, sbar.scrollThumb.height};
+    DrawRectangleRounded(track, 1.0f,8,mixColor({50,50,50,150}, {50,50,50,200},sbar.trackhover));
+
+    Color thumbcolor = mixColor({199,255,252,255}, {230,255,254,255}, sbar.thumbhover);
+    if(sbar.scrollBardragging){
+        thumbcolor = WHITE;
+    }
+    DrawRectangleRounded(thumb, 1.0f,8,thumbcolor);
     
 }
 void drawSearch(){
     
     DrawRectangleRounded(sbar.bounds,.1f,16,sbar.windowbg);
-    DrawRectangleRounded(sbar.searchbar,1,16,WHITE);
+    //tint on hover
+    DrawRectangleRounded(sbar.searchbar,1,16,mixColor(WHITE, {228,244,243,255}, sbar.searchbarhover));
+    if(sbar.focusT > 0.01f){
+        DrawRectangleRoundedLinesEx(growRect(sbar.searchbar,2),1,16,2.0f, Fade(textColor, sbar.focusT));
+    }
     drawScrollBar();
     drawSearchResults();
     
@@ -381,14 +393,48 @@ void updatePlay(Vector2 mouse, const trackInfo& track ){
     playWin.songArt = {(static_cast<float>(playWin.backdrop.x+20)),(static_cast<float>(playWin.backdrop.y+14)),395,306};
     playWin.timeBar = {(static_cast<float>(playWin.menuBackdrop.x+13)),(static_cast<float>(playWin.menuBackdrop.y+40)),425,12};
     playWin.progressBar = {playWin.timeBar.x,playWin.timeBar.y,(playWin.timeBar.width * playWin.progress),playWin.timeBar.height};
+    /*
     if(CheckCollisionPointRec)
     //artist song and album updates will be w spotify api
     track.Artist;// = "Wave To Earth";
     track.Album; //= "0.02 Summer Flows";
-    track.Trackname;// = "Seasons";
+    track.Trackname;// = "Seasons"; */
+    float bx = playWin.timeBar.x + playWin.timeBar.width * 0.75f;
+    float by = playWin.timeBar.y - 20;
+    playWin.btnCenters[0] = {bx,by};
+    playWin.btnCenters[1] = {bx- 26 -5, by};
+    playWin.btnCenters[2] = {bx- 54- 10, by};
+    for(int i =0; i <3;i++){
+        bool over = CheckCollisionPointCircle(mouse, playWin.btnCenters[i], 13.0f);
+        playWin.btnHover[i] = hoverstepps(playWin.btnHover[i],over);
+    }
+    //timebar (larger hitbox)
+    playWin.timebarhit = {playWin.timeBar.x, playWin.timeBar.y -6, playWin.timeBar.width, playWin.timeBar.height + 12};
+    playWin.timebarhover = hoverstepps(playWin.timebarhover, CheckCollisionPointRec(mouse, playWin.timebarhit));
+
+    //album art
+    playWin.arthover = hoverstepps(playWin.arthover, CheckCollisionPointRec(mouse, playWin.songArt));
+
+    //artist album text measured so hitboxes matches the #text bro
+    Vector2 artistSize = MeasureTextEx(userfont, currenttrack.artist.c_str(), 15,.5f);
+    Vector2 albumSize = MeasureTextEx(userfont, TextFormat("%s : %s", currenttrack.album.c_str(),currenttrack.name.c_str()),15,.5f);
+    playWin.artistext = {playWin.timeBar.x, playWin.menuBackdrop.y+10,artistSize.x, artistSize.y};
+    playWin.albumtext = {playWin.timeBar.x, playWin.menuBackdrop.y +23, albumSize.x, albumSize.y};
+    playWin.artisthover = hoverstepps(playWin.artisthover, CheckCollisionPointRec(mouse, playWin.artistext));
+    playWin.albumhover = hoverstepps(playWin.albumhover, CheckCollisionPointRec(mouse, playWin.albumtext));
+
+    playWin.windowhover = hoverstepps(playWin.windowhover, CheckCollisionPointRec(mouse, playWin.bounds));
+    //artist song will be with the spoti api
+    (void)track;
 }
 void drawPlay(const trackInfo& track){
-    DrawRectangleRec(playWin.bounds, playWin.windowbg);
+    DrawRectangleRec(playWin.bounds,playWin.windowbg);
+    // givin it dat glow
+    if(playWin.windowhover > 0.01f){
+        DrawRectangleRounded(playWin.bounds, 0.05f,16, Fade(WHITE, 0.08f * playWin.windowhover));
+        Rectangle handle = {playWin.bounds.x + playWin.bounds.width / 2 -20, playWin.bounds.y + 7,40,5};
+        DrawRectangleRounded(handle, 1.0f,8, Fade(WHITE, 0.07f * playWin.windowhover));
+    }
     DrawTexturePro(playWin.songArtT,{0,0,
         static_cast<float>(playWin.songArtT.width),
         static_cast<float>(playWin.songArtT.height)},
@@ -401,21 +447,53 @@ void drawPlay(const trackInfo& track){
         static_cast<float>(playWin.songImageT.height)},
         playWin.songArt,{0,0},0.0f,{255,255,255,255}
     );
-    DrawRectangleRounded(playWin.timeBar,1.0f,16,{255,255,255,255});
-    DrawRectangleRounded(playWin.progressBar,1.0f,16, textColor);
+    //  darken and outlined
+    if(playWin.arthover > 0.01f){
+        DrawRectangleRec(playWin.songArt, Fade(BLACK, 2.0f * playWin.arthover));
+        DrawRectangleLinesEx(growRect(playWin.songArt,2),0.2f, Fade(textColor, playWin.arthover));
+    }
+    //TIMEBar thickness (2px up, 2px down)
+    float(grow) =2.0f * playWin.timebarhover;
+    Rectangle tb = {playWin.timeBar.x, playWin.timeBar.y - grow, playWin.timeBar.width, playWin.timeBar.height + grow * 2};
+    Rectangle pb = {playWin.progressBar.x,tb.y, playWin.progressBar.width, tb.height};
+    DrawRectangleRounded(tb, 1.0f, 16, {255,255,255,255});
+    DrawRectangleRounded(pb, 1.0f, 16,textColor);
+    //end o progress + #datknob (only while hovered);
+    if(playWin.timebarhover > 0.01f){
+        Vector2 knob = {pb.x + pb.width, tb.y + tb.height/2};
+        DrawCircleV(knob, 8.0f * playWin.timebarhover, WHITE);
+        DrawCircleV(knob, 5.0f * playWin.timebarhover, textColor);
 
+    }
     DrawTextEx(userfont,currenttrack.artist.c_str(),{playWin.timeBar.x, playWin.menuBackdrop.y+10},15,.5f,textColor);
-    DrawTextEx(userfont,TextFormat("%s : %s", currenttrack.album.c_str(),
-    currenttrack.name.c_str()),{playWin.timeBar.x,playWin.menuBackdrop.y+23},15,.5f,textColor);
-    //go back
-    DrawCircleV({playWin.timeBar.x + playWin.timeBar.width * 0.75f, playWin.timeBar.y - 20},13.0f,WHITE);
-    //play (13 r * 2)
-    DrawCircleV({playWin.timeBar.x+ playWin.timeBar.width * 0.75f - 26 - 5, playWin.timeBar.y - 20}, 13.0f, WHITE);
-    //skip
-    DrawCircleV({playWin.timeBar.x+playWin.timeBar.width * .75f - 54 - 10, playWin.timeBar.y - 20}, 13.0f, WHITE);
+    DrawTextEx(userfont, TextFormat("%s : %s", currenttrack.album.c_str(),
+    currenttrack.name.c_str()),{playWin.timeBar.x,playWin.menuBackdrop.y+23},15,.5f, textColor);
+    if(playWin.artisthover > 0.01f){
+        Rectangle r = playWin.artistext;
+        DrawLineEx({r.x,r.y + r.height}, {r.x + r.width * playWin.artisthover, r.y + r.height}, 1.5f,textColor);
 
+    }
+    if(playWin.albumhover > 0.01f){
+        Rectangle r = playWin.artistext;
+        DrawLineEx({r.x, r.y + r.height}, {r.x + r.width * playWin.albumhover, r.y + r.height}, 1.5f, textColor);
+    }
+
+    // 0 = goback, 1 = play, 2= skip
+    for(int i=0;i<3;i++){
+        float h= playWin.btnHover[i];
+        DrawCircleV(playWin.btnCenters[i], 13.0f + 2.0f*h, mixColor(WHITE, textColor,h));
+    }
 }
+// IF the mouse is actually on something clickable cause it hasnt been distinguishable from here lately ()
+/*
+bool mouseovercontol(Vector2 mouse){
+    if(CheckCollisionPointRec(mouse, sbar.searchbar)){
+        return true;
 
+    }
+    if(CheckCollisionPointRec(mouse, growRect(sbar.scrollTrack))
+    )
+} */
 inline void dragObjects(Vector2& mouse){
     const float smooth = 20.0f; 
     const float friction = 7.0f;
