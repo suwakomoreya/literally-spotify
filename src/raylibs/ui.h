@@ -296,7 +296,7 @@ void updatePlay(Vector2 mouse, const trackInfo& track ){
     playWin.songArt = {(static_cast<float>(playWin.backdrop.x+20)),(static_cast<float>(playWin.backdrop.y+14)),395,306};
     playWin.timeBar = {(static_cast<float>(playWin.menuBackdrop.x+13)),(static_cast<float>(playWin.menuBackdrop.y+40)),425,12};
     playWin.progressBar = {playWin.timeBar.x,playWin.timeBar.y,(playWin.timeBar.width * playWin.progress),playWin.timeBar.height};
-
+    if(CheckCollisionPointRec)
     //artist song and album updates will be w spotify api
     track.Artist;// = "Wave To Earth";
     track.Album; //= "0.02 Summer Flows";

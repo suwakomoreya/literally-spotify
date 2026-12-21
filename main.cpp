@@ -15,6 +15,7 @@
 // headers
 #include "src/raylibs/uservar.h"
 #include "src/raylibs/ui.h"
+#include <cstdio>
 #include <filesystem>
 #include <iostream>
 #include <memory>
@@ -68,14 +69,31 @@ Texture2D downloadalbumart(const std::string& url){
     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION,1L);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, 15L);
     CURLcode result = curl_easy_perform(curl);
-
+    // test to find out why downloads wont work
+    char* contentType = nullptr;
+    curl_easy_getinfo(curl,CURLINFO_CONTENT_TYPE,&contentType);
     long statuscode = 0;
+    std::cout << "http status: " << statuscode << '\n';
+    std::cout << "content type: " << (contentType ? contentType : "unknown") << '\n';
+    std::cout << "downloaded bytes: " << imagedata.size() << '\n';
+    if(imagedata.size() >= 12){
+        std::cout << "first 12 bytes: ";
+        for(int i=0;i< 12;i++){
+            printf("%02X ", imagedata[i]);
+        }
+        std::cout << '\n';
+    }
+    
     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &statuscode);
     curl_easy_cleanup(curl);
     if(result != CURLE_OK || statuscode < 200 || statuscode >= 300 || imagedata.empty()){
         return{};
     }
     Image image = LoadImageFromMemory(".jpg", imagedata.data(), static_cast<int>(imagedata.size()));
+    if(!IsImageValid(image)){
+        std::cout << "image decoding failed \n";
+        return {}; 
+    }
     ImageBlurGaussian(&image,3);
     Texture2D texture = LoadTextureFromImage(image);
     UnloadImage(image);
@@ -135,13 +153,20 @@ int main(){
             
             updateSearch(mouseimg);
             if(hasCurrenttrack&& !currenttrack.albumImageUrl.empty() && currenttrack.albumImageUrl != loadedarturl){
+                std::cout << "album art uRL: " << currenttrack.albumImageUrl << '\n';
                 Texture2D newart = downloadalbumart(currenttrack.albumImageUrl);
-                if(newart.id ==0){
+                
+                if(newart.id !=0){
                     if(playWin.songArtT.id !=0){
                         UnloadTexture(playWin.songArtT);
-                    }
+                    }  
                     playWin.songArtT = newart;
                     loadedarturl = currenttrack.albumImageUrl;
+                    std::cout << "update successfullalbum art \n";
+
+                }
+                else{
+                    std::cout << "album art download FAIL \n";
                 }
             }
             //searching
@@ -155,9 +180,10 @@ int main(){
                 sbar.focused = false;
             }
             if(searchrunning&& searchTask.wait_for(std::chrono::seconds(0)) == std::future_status::ready){
+              
                 try{
-                    std::vector<SpotifyTrack> tracks = spotify->searchTracks(sbar.query);
-                    sbar.results = convertTracks(tracks);
+                    sbar.results = searchTask.get();
+                    
                     sbar.scrollOffset = 0.0f;
                     updateScrollBar();
                     sbar.focused =false;
