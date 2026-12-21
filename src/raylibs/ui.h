@@ -16,6 +16,32 @@ Rectangle* inertiaBox = nullptr; // which window shoudl keep moving
 Vector2 dragVelocity = {0,0};
 
 Image songImage;
+inline float hoverstepps(float current, bool on, float speed = 14.0f) // speed is lowkey self explanatory but it changes how fast the hover changes
+{   float target = on ? 1.0f : 0.0f;
+    float t = 1.0f - expf(-speed * GetFrameTime());
+    return current + (target - current) *t;
+ //  0-1 with 1 being hovered and 0 being not hovered.
+}
+// mix colors together so we can fade instead of like straight snappin to colors cuz we want a hover yo. (ai told me itll be cool to us this);
+inline Color mixColor(Color a, Color b, float t){
+    t = std::clamp(t, 0.0f, 1.0f);
+    return {
+        (unsigned char)(a.r + (b.r - a.r)*t),
+        (unsigned char)(a.g + (b.g - a.g) * t),
+        (unsigned char)(a.b + (b.a - a.b) * t),
+        (unsigned char)(a.a +(b.a - a.a)*t)
+    };
+
+}
+// im making it bigger (i gotta write all this down now cause i looked at my ui code and genuinely its understandable but i hate looking through it to understand stuff)
+inline Rectangle growRect(Rectangle r, float px){
+    return{r.x-px,r.y-px,r.width+px*2,r.height+px*2};
+
+
+}
+
+
+
 struct trackInfo{
     std::string Trackname;
     std::string Artist;
@@ -25,6 +51,7 @@ struct trackInfo{
     std::string albumimageurl;
     Rectangle bounds;
     bool hovered;
+    float hoverT =0.0f; //fadeamt
 };
 
 struct playWindow{
@@ -46,7 +73,18 @@ struct playWindow{
     float scrolly = 0.0f;
     float maxSCroll = contentHeight - viewarea.height;
     float barWidth = 16.0f;
-
+    
+    // fo hoveruh
+    Vector2 btnCenters[3] ={}; //its my 3 buttons (012 in order)
+    float btnHover[3] ={0,0,0};
+    Rectangle timebarhit; //its easier to hover over when its taller than the bar  (cause really u want to make it easy to interact w)
+    float timebarhover =0.0f;
+    float arthover = 0.0f; //thinking abt it its kinda stupid to have the art be hoverable but i guess my ui is kinda jiggly alreayd anyays sp
+    Rectangle artistext;
+    Rectangle albumtext;
+    float artisthover = 0.0f;
+    float albumhover = 0.0f;
+    float windowhover = 0.0f;
 
 };
 struct searchBar{
@@ -72,6 +110,11 @@ struct searchBar{
     std::string query;
     bool focused = false;
     Texture2D searchButton;
+    // hover stuff for dis 
+    float searchbarhover = 0.0f;
+    float focusT =0.0f;
+    float thumbhover= 0.0f;
+    float trackhover = 0.0f;
 
 };
 playWindow playWin;
@@ -193,7 +236,34 @@ void updateSearch(Vector2 mouse){
         sbar.scrollBardragging = false;
     }
         */
+    Rectangle trackhit = growRect(sbar.scrollTrack,4);
+    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)&& CheckCollisionPointRec(mouse,trackhit)){
+        sbar.scrollBardragging = true;
+        if(CheckCollisionPointRec(mouse, growRect(sbar.scrollThumb,4))){
+            sbar.scrollBardragoffset = mouse.y - sbar.scrollThumb.y; //grabbed thumb
 
+        }
+        else{
+            sbar.scrollBardragoffset = sbar.scrollThumb.height /2; //click track jump to it
+        }
+    }
+    if(sbar.scrollBardragging && IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+        float newy = mouse.y - sbar.scrollBardragoffset;
+        float trackmovement = sbar.scrollTrack.height - sbar.scrollThumb.height;
+        newy = std::clamp(newy,sbar.scrollTrack.y,sbar.scrollTrack.y + trackmovement);
+        float percentage = trackmovement > 0?  (newy - sbar.scrollTrack.y) / trackmovement : 0.0f;
+        sbar.scrollOffset = percentage * maxScroll;
+        updateScrollBar();
+    }
+    if(IsMouseButtonReleased(MOUSE_BUTTON_LEFT)){
+        sbar.scrollBardragging = false;
+    }
+    bool overtrack = CheckCollisionPointRec(mouse, trackhit);
+    bool overthumb = CheckCollisionPointRec(mouse, growRect(sbar.scrollThumb,4));
+    sbar.searchbarhover = hoverstepps(sbar.searchbarhover, CheckCollisionPointRec(mouse, sbar.searchbar));
+    sbar.focusT = hoverstepps(sbar.focusT, sbar.focused);
+    sbar.trackhover = hoverstepps(sbar.trackhover, overtrack  || sbar.scrollBardragging);
+    sbar.thumbhover = hoverstepps(sbar.thumbhover, overtrack || sbar.scrollBardragging);
     if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
         if(CheckCollisionPointRec(mouse,sbar.resultsArea)){
             for(auto& song: sbar.results){
@@ -213,6 +283,13 @@ void updateSearch(Vector2 mouse){
             }
         }
     }
+    //making it run everyframe so the ros unhover lowk
+    bool inresults = CheckCollisionPointRec(mouse, sbar.resultsArea);
+    for(auto& song : sbar.results){
+        song.hovered = inresults && CheckCollisionPointRec(mouse, song.bounds);
+        song.hoverT = hoverstepps(song.hoverT, song.hovered);
+    }
+    /*
     if(CheckCollisionPointRec(mouse,sbar.resultsArea)){
         for(auto&song : sbar.results){
             if(CheckCollisionPointRec(mouse,song.bounds)){
@@ -223,6 +300,7 @@ void updateSearch(Vector2 mouse){
             }
         }
     }
+*/
 }
 void drawSearchResults(){ // no more static cast bro that shits ANNOYING
     if(sbar.query.empty() && !sbar.focused){
@@ -233,10 +311,17 @@ void drawSearchResults(){ // no more static cast bro that shits ANNOYING
     float y = sbar.resultsArea.y - sbar.scrollOffset;
     for(auto& song : sbar.results){
         song.bounds = {sbar.resultsArea.x, y, sbar.resultsArea.width, sbar.rowHeight};
-        DrawRectangleRec(song.bounds, song.hovered ? hoverTint : Color{255,255,255,125});
-        
-        DrawText(song.Artist.c_str(),(int)sbar.resultsArea.x+ 20, (int)y+15,18,textColor);
-        DrawText(song.Trackname.c_str(),(int)sbar.resultsArea.x + 20, (int)y+35,18,textColor);
+        DrawRectangleRec(song.bounds, mixColor(Color{255,255,255,125},hoverTint, song.hoverT));
+        //text slide
+        int textX = (int)(sbar.resultsArea.x + 20 + 6 * song.hoverT);
+        DrawText(song.Artist.c_str(), textX, (int)y+15, 18 ,textColor);
+        DrawText(song.Trackname.c_str(),textX, (int)y+35,18,textColor);
+        if(song.hoverT > 0.01f) {
+            float cx = sbar.resultsArea.x + sbar.resultsArea.width - 28;
+            float cy = y + sbar.rowHeight/2;
+            DrawCircleV({cx+1, cy}, 14.0f, Fade(WHITE, 0.9f * song.hoverT));
+            DrawTriangle({cx -4, cy-7}, {cx-4, cy+7}, {cx+8 , cy}, Fade(textColor, song.hoverT));
+        }
         DrawLine(sbar.resultsArea.x, y+ sbar.rowHeight, sbar.resultsArea.x + sbar.resultsArea.width, y+ sbar.rowHeight, BLACK);
         y+=sbar.rowHeight;
         
