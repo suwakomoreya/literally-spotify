@@ -11,4 +11,5 @@ struct SpotifyTrack {
     std::string id;
     std::string uri;
     std::string albumImageUrl;
+    std::string shareURL;
 };

@@ -41,7 +41,8 @@ std::vector<trackInfo> convertTracks(const std::vector<SpotifyTrack>& spotifyTra
         uiTrack.Album = track.album;
         uiTrack.trackId = track.id;
         uiTrack.uri = track.uri;
-        
+        uiTrack.shareurl = track.shareURL;
+
         uiTrack.albumimageurl = track.albumImageUrl;
         uiTrack.bounds = {0,0,0,0};
         uiTrack.hovered = false;

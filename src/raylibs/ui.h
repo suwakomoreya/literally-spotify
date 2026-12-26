@@ -16,6 +16,15 @@ Rectangle* inertiaBox = nullptr; // which window shoudl keep moving
 Vector2 dragVelocity = {0,0};
 
 Image songImage;
+inline void openLink(const std::string& url){
+    if(url.empty()) return;
+    #ifdef _WIN32
+        std::string command = "start \"\" \"" + url + "\"";
+    #elif __APPLE__
+        std::string command = "open \"" + url+ "\"";
+    #endif
+    std::system(command.c_str());
+}
 inline float hoverstepps(float current, bool on, float speed = 14.0f) // speed is lowkey self explanatory but it changes how fast the hover changes
 {   float target = on ? 1.0f : 0.0f;
     float t = 1.0f - expf(-speed * GetFrameTime());
@@ -49,6 +58,7 @@ struct trackInfo{
     std::string trackId;
     std::string uri;
     std::string albumimageurl;
+    std::string shareurl;
     Rectangle bounds;
     bool hovered;
     float hoverT =0.0f; //fadeamt
@@ -274,6 +284,7 @@ void updateSearch(Vector2 mouse){
                     currenttrack.album = song.Album;
                     currenttrack.id = song.trackId;
                     currenttrack.uri = song.uri;
+                    currenttrack.shareURL = song.shareurl;
                     currenttrack.albumImageUrl = song.albumimageurl;
                     hasCurrenttrack = true;
                     TraceLog(LOG_INFO, "track swap");
@@ -414,6 +425,9 @@ void updatePlay(Vector2 mouse, const trackInfo& track ){
 
     //album art
     playWin.arthover = hoverstepps(playWin.arthover, CheckCollisionPointRec(mouse, playWin.songArt));
+    if(CheckCollisionPointRec(mouse, playWin.songArt) &&IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+        openLink(currenttrack.shareURL);
+    }
 
     //artist album text measured so hitboxes matches the #text bro
     Vector2 artistSize = MeasureTextEx(userfont, currenttrack.artist.c_str(), 15,.5f);
@@ -449,9 +463,10 @@ void drawPlay(const trackInfo& track){
     );
     //  darken and outlined
     if(playWin.arthover > 0.01f){
-        DrawRectangleRec(playWin.songArt, Fade(BLACK, 2.0f * playWin.arthover));
+        DrawRectangleRec(playWin.songArt, Fade(BLACK, 0.2f * playWin.arthover));
         DrawRectangleLinesEx(growRect(playWin.songArt,2),0.2f, Fade(textColor, playWin.arthover));
     }
+    
     //TIMEBar thickness (2px up, 2px down)
     float(grow) =2.0f * playWin.timebarhover;
     Rectangle tb = {playWin.timeBar.x, playWin.timeBar.y - grow, playWin.timeBar.width, playWin.timeBar.height + grow * 2};

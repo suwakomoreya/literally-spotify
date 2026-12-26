@@ -95,6 +95,10 @@ std::vector<SpotifyTrack> SpotifyAPI::searchTracks(const std::string& query){
                 track.name = item.value("name", "");
                 track.id = item.value("id", "");
                 track.uri = item.value("uri","");
+                if(item.contains("external_urls")){
+                    track.shareURL = item["external_urls"].value("spotify","");
+                    
+                }
                 //firstartist
                 if(!item["artists"].empty()){
                     track.artist = item["artists"][0].value("name","");
