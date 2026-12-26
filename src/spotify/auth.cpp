@@ -78,7 +78,7 @@ std::string SpotifyAuth::generateAuthURL(){
         throw std::runtime_error("couldnt initialize libcurl");
 
     }
-    std::string scope = "user-read-private user-read-email";
+    std::string scope = "streaming user-read-private user-read-email user-modify-playback-state user-read-playback-state";
     auto encode = [&](const std::string& value){ //url encodinbg
         char* escaped = curl_easy_escape(curl,value.c_str(),value.length());
 
@@ -210,6 +210,36 @@ SpotifyToken SpotifyAuth::exchCodeforToken(const std::string& code){
     token.refreshToken = json.value("refresh_token","");
     token.expiresIn = json.at("expires_in").get<int>();
 
+    return token;
+
+}
+SpotifyToken SpotifyAuth::refresh(const std::string& refreshToken){
+    CURL* curl = curl_easy_init();
+    if(!curl) throw std::runtime_error("failed to init curl");
+    char* escaped = curl_easy_escape(curl, refreshToken.c_str(), (int)refreshToken.length());
+    std::string postData = "grant_type=refresh_token&client_id=" + clientID + "&refresh_token=" + escaped;
+    curl_free(escaped);
+    std::string response;
+    curl_easy_setopt(curl, CURLOPT_URL, "https://accounts.spotify.com/api/token");
+    curl_easy_setopt(curl, CURLOPT_POSTFIELDS, postData.c_str());
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 15L);
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, +[](char* ptr, size_t size, size_t nmemb, void* userdata){
+        static_cast<std::string*>(userdata)->append(ptr, size * nmemb);
+        return size * nmemb;
+    });
+    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
+    CURLcode result = curl_easy_perform(curl);
+    long statusCode = 0;
+    curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &statusCode);
+    curl_easy_cleanup(curl);
+    if(result != CURLE_OK || statusCode != 200){
+        throw std::runtime_error("token refresh failed, http " + std::to_string(statusCode));
+    }
+    auto json = nlohmann::json::parse(response);
+    SpotifyToken token;
+    token.accessToken = json.at("access_token").get<std::string>();
+    token.refreshToken = json.value("refresh_token", refreshToken); // spotify doesnt always send a new one
+    token.expiresIn = json.at("expires_in").get<int>();
     return token;
 }
 SpotifyToken SpotifyAuth::authenticate(){

@@ -84,6 +84,7 @@ window.onSpotifyWebPlaybackSDKReady = () => {
     report('ready', {device_id});
     setStatus('Ready. Click "Play test" and listen.');
     $('play').disabled = $('stop').disabled = false;
+    playwithoutclick();
   });
   player.addListener('not_ready', ({device_id}) => report('not_ready', {device_id}));
   for(const name of ['initialization_error', 'authentication_error', 'account_error', 'playback_error']){
@@ -95,7 +96,12 @@ window.onSpotifyWebPlaybackSDKReady = () => {
   }));
   player.connect().then(ok => report('connect', {ok}), e => report('connect', errText(e)));
 };
-
+async function playwithoutclick(){
+  const found = await spotify('GET', '/search?type=track&limit=1&q=seasons%20wave%20to%20earth');
+  const track = (await found.json()).tracks.items[0];
+  const started = await spotify('PUT', '/me/player/play?device_id=' + deviceId,{uris: [track.uri]});
+  report('no_click_play',{status: started.status});
+}
 $('play').onclick = async event => {
   // has to be the first thing in the click, before any await, or the browser stops counting it as a real click
   const activated = player.activateElement();
