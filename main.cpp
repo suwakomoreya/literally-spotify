@@ -124,7 +124,23 @@ std::vector<unsigned char> downloadbytes(const std::string& url){
     return data;
 
 }
-
+// run on main thrread + upload to the gpu
+Texture2D makearttexture(const std::vector<unsigned char>& data){
+    if(data.empty()) {
+        return{};
+    }
+    Image image = LoadImageFromMemory(".jpg",data.data(),(int)data.size());
+    if(!IsImageValid(image)){
+        std::cout << "image decoding fail";
+        return {};
+    }
+    ImageBlurGaussian(&image,3);
+    Texture2D tex = LoadTextureFromImage(image);
+    UnloadImage(image);
+    return tex;
+}
+std::future<std::vector<unsigned char>> arttask;
+bool artloading = false;
 int main(){
     curl_global_init(CURL_GLOBAL_DEFAULT);
     InitWindow(screenw,screenh,"spotioo");
