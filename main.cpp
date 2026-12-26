@@ -101,8 +101,32 @@ Texture2D downloadalbumart(const std::string& url){
     return texture;
 }
 std::string loadedarturl;
+//network only 0 raylib call
+std::vector<unsigned char> downloadbytes(const std::string& url){
+    std::vector<unsigned char> data;
+    CURL* curl = curl_easy_init();
+    if(!curl){
+        return data;
+
+    }
+    curl_easy_setopt(curl, CURLOPT_URL,url.c_str());
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writeImageData);
+    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &data);
+    curl_easy_setopt(curl,CURLOPT_FOLLOWLOCATION, 1L);
+    curl_easy_setopt(curl,CURLOPT_TIMEOUT, 15L);
+    CURLcode result = curl_easy_perform(curl);
+    long status =0;
+    curl_easy_getinfo(curl,CURLINFO_RESPONSE_CODE, &status);
+    curl_easy_cleanup(curl);
+    if(result!= CURLE_OK || status <200 || status >= 300) {
+        data.clear();
+    }
+    return data;
+
+}
 
 int main(){
+    curl_global_init(CURL_GLOBAL_DEFAULT);
     InitWindow(screenw,screenh,"spotioo");
     SetExitKey(KEY_ESCAPE);
     SetTargetFPS(60);
@@ -154,9 +178,9 @@ int main(){
             
             updateSearch(mouseimg);
             if(hasCurrenttrack&& !currenttrack.albumImageUrl.empty() && currenttrack.albumImageUrl != loadedarturl){
-                std::cout << "album art uRL: " << currenttrack.albumImageUrl << '\n';
+                loadedarturl = currenttrack.albumImageUrl;
                 Texture2D newart = downloadalbumart(currenttrack.albumImageUrl);
-                
+                std::cout << "album art uRL: " << currenttrack.albumImageUrl << '\n';
                 if(newart.id !=0){
                     if(playWin.songArtT.id !=0){
                         UnloadTexture(playWin.songArtT);
