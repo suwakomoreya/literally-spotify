@@ -195,6 +195,10 @@ int main(){
             updateSearch(mouseimg);
             if(hasCurrenttrack&& !currenttrack.albumImageUrl.empty() && currenttrack.albumImageUrl != loadedarturl){
                 loadedarturl = currenttrack.albumImageUrl;
+                std::string url = loadedarturl;
+                arttask = std::async(std::launch::async, [url](){return downloadbytes(url);});
+                artloading = true;
+                /*
                 Texture2D newart = downloadalbumart(currenttrack.albumImageUrl);
                 std::cout << "album art uRL: " << currenttrack.albumImageUrl << '\n';
                 if(newart.id !=0){
@@ -208,6 +212,18 @@ int main(){
                 }
                 else{
                     std::cout << "album art download FAIL \n";
+                } */
+
+            }
+            //results when ready
+            if(artloading && arttask.wait_for(std::chrono::seconds(0)) == std::future_status::ready){
+                artloading= false;
+                Texture2D newart = makearttexture(arttask.get());
+                if(newart.id !=0){
+                    if(playWin.songArtT.id !=0) {
+                        UnloadTexture(playWin.songArtT);
+                        playWin.songArtT = newart;
+                    }
                 }
             }
             //searching
