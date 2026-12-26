@@ -10,7 +10,7 @@ RAYLIB="$HOME/raylib-jpg"
 SSL=/opt/homebrew/opt/openssl@4
 
 clang++ -std=c++17 -Iinclude -I"$RAYLIB/include" -I"$SSL/include" \
-  main.cpp src/spotify/auth.cpp src/spotify/api.cpp -o spotioo \
+  main.cpp src/spotify/auth.cpp src/spotify/api.cpp src/spotify/playerserver.cpp -o spotioo \
   "$RAYLIB/lib/libraylib.a" \
   -L"$SSL/lib" -lcurl -lssl -lcrypto -lz \
   -framework Cocoa -framework OpenGL -framework IOKit -framework CoreVideo \
