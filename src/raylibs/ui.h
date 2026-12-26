@@ -141,6 +141,7 @@ void pullSongData(){
     // songimaget = LoadImage( )
     // playWin.songArtT = LoadTextureFromImage(songImage);
     playWin.songArtT = LoadTextureFromImage(songImage);
+    SetTextureFilter(playWin.songArtT, TEXTURE_FILTER_BILINEAR); // same as the downloaded art, otherwise it shrinks all jagged
     playWin.songImageT = LoadTextureFromImage(songImage);
     // ImageBlurGaussian(&songImage,3);
    //  playWin.songImageT = downloadalbumart(currenttrack.albumImageUrl); // LoadTextureFromImage(songImage);
@@ -386,24 +387,29 @@ void updateScrollBar(){
 }
 
 //play musicncg area
+// spotify covers are square so the art box has to be square too, everything else gets sized around it.
+// to make the player bigger/smaller just change artSize
+const float artSize = 395.0f;
+const float artPad = 14.0f; // gap above + below the art
+void layoutPlay(){
+    Rectangle& win = playWin.bounds;
+    win.width = artSize + 85;
+    playWin.backdrop = {win.x+23, win.y+20, artSize + 44, artSize + artPad*2};
+    playWin.songArt = {playWin.backdrop.x + (playWin.backdrop.width - artSize)/2, playWin.backdrop.y + artPad, artSize, artSize};
+    playWin.menuBackdrop = {playWin.backdrop.x-5, playWin.backdrop.y + playWin.backdrop.height + 5, playWin.backdrop.width + 10, 66};
+    playWin.timeBar = {playWin.menuBackdrop.x+13, playWin.menuBackdrop.y+40, playWin.menuBackdrop.width - 24, 12};
+    playWin.progressBar = {playWin.timeBar.x, playWin.timeBar.y, playWin.timeBar.width * playWin.progress, playWin.timeBar.height};
+    // window ends 12px under the menu so the drag area always fits whats inside
+    win.height = (playWin.menuBackdrop.y + playWin.menuBackdrop.height + 12) - win.y;
+}
 void initPlay(){
-    playWin.bounds = {(static_cast<float>(screenw))/3,(static_cast<float>(screenh))/5,480,435};
-    playWin.backdrop = {(static_cast<float>(playWin.bounds.x)+23),(static_cast<float>(playWin.bounds.y)+20),439,332};
-    playWin.menuBackdrop = {(static_cast<float>(playWin.backdrop.x-5)),(static_cast<float>(playWin.backdrop.y)),449,66};
-    playWin.songArt = {(static_cast<float>(playWin.backdrop.x+20)),(static_cast<float>(playWin.backdrop.y+14)),395,306};
-    playWin.timeBar = {(static_cast<float>(playWin.menuBackdrop.x+13)),(static_cast<float>(playWin.menuBackdrop.y+40)),425,12};
-    playWin.progressBar = {playWin.timeBar.x,playWin.timeBar.y,playWin.timeBar.width,playWin.timeBar.height};
-
-    
-
+    playWin.bounds.x = static_cast<float>(screenw)/3;
+    playWin.bounds.y = static_cast<float>(screenh)/5;
+    layoutPlay();
 }
 void updatePlay(Vector2 mouse, const trackInfo& track ){
     // dragObjects(playWin.bounds,dragging,playWin.dragOffset,mouse);
-    playWin.backdrop = {(static_cast<float>(playWin.bounds.x)+23),(static_cast<float>(playWin.bounds.y)+20),439,332};
-    playWin.menuBackdrop = {(static_cast<float>(playWin.backdrop.x-5)),(static_cast<float>(playWin.backdrop.y + playWin.backdrop.height + 5)),449,66};
-    playWin.songArt = {(static_cast<float>(playWin.backdrop.x+20)),(static_cast<float>(playWin.backdrop.y+14)),395,306};
-    playWin.timeBar = {(static_cast<float>(playWin.menuBackdrop.x+13)),(static_cast<float>(playWin.menuBackdrop.y+40)),425,12};
-    playWin.progressBar = {playWin.timeBar.x,playWin.timeBar.y,(playWin.timeBar.width * playWin.progress),playWin.timeBar.height};
+    layoutPlay();
     /*
     if(CheckCollisionPointRec)
     //artist song and album updates will be w spotify api
@@ -465,7 +471,7 @@ void drawPlay(const trackInfo& track){
         static_cast<float>(playWin.songImageT.height)},
         playWin.songArt,{0,0},0.0f,{255,255,255,255}
     );*/
-    //center crop
+    //center crop (square covers show in full now, this only trims art that isnt square)
     float tw = (float)playWin.songArtT.width;
     float th = (float)playWin.songArtT.height;
     float boxaspect = playWin.songArt.width / playWin.songArt.height;

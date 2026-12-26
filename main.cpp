@@ -183,7 +183,8 @@ int main(){
         if(!sbar.results.empty()){
             updatePlay(mouseimg,sbar.results[0]);
         }
-        
+        updateSearch(mouseimg);
+        // has to stay AFTER both updates. the insides of each window end up 1 frame behind the frame when u drag = the jiggle
         dragObjects(mouseimg);
         
         //header inits
@@ -193,7 +194,6 @@ int main(){
             DrawTexturePro(background,{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0},0.0f,
             {255,255,255,200});
             
-            updateSearch(mouseimg);
             if(hasCurrenttrack && !currenttrack.albumImageUrl.empty() && currenttrack.albumImageUrl != loadedarturl && !artloading){
                 loadedarturl = currenttrack.albumImageUrl;
                 std::string url = loadedarturl;
