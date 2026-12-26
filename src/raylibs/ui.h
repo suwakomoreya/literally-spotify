@@ -449,10 +449,14 @@ void drawPlay(const trackInfo& track){
         Rectangle handle = {playWin.bounds.x + playWin.bounds.width / 2 -20, playWin.bounds.y + 7,40,5};
         DrawRectangleRounded(handle, 1.0f,8, Fade(WHITE, 0.07f * playWin.windowhover));
     }
+    /*
     DrawTexturePro(playWin.songArtT,{0,0,
         static_cast<float>(playWin.songArtT.width),
         static_cast<float>(playWin.songArtT.height)},
-        playWin.songArt,{0,0},0.0f,{255,255,255,100});
+        playWin.songArt,{0,0},0.0f,{255,255,255,100});*/
+        /*
+    DrawTexturePro(playWin.songArtT,{
+        0,0, static_cast<float>(playWin.songArtT.width),static_cast<float>(playWin.songArtT.height)},playWin.songArt,{0,0},0.0f,{255,255,255,255});
     DrawRectangleRec(playWin.backdrop, {255,255,255,163});
     DrawRectangleRec(playWin.menuBackdrop, {255,255,255,163});
     DrawTexturePro(playWin.songArtT,{
@@ -460,7 +464,25 @@ void drawPlay(const trackInfo& track){
         static_cast<float>(playWin.songImageT.width),
         static_cast<float>(playWin.songImageT.height)},
         playWin.songArt,{0,0},0.0f,{255,255,255,255}
-    );
+    );*/
+    //center crop
+    float tw = (float)playWin.songArtT.width;
+    float th = (float)playWin.songArtT.height;
+    float boxaspect = playWin.songArt.width / playWin.songArt.height;
+    Rectangle src;
+    if(tw/th > boxaspect){
+        float w = th * boxaspect;
+        src = {(tw - w)/ 2,0,w,th};
+        
+    }
+    else{
+        float h = tw/ boxaspect;
+        src = {0, (tw-h)/2,tw,h};
+    }
+    DrawTexturePro(playWin.songArtT,src,playWin.songArt,{0,0},0.0f,{255,255,255,100});
+    DrawRectangleRec(playWin.backdrop, {255,255,255,163});
+    DrawRectangleRec(playWin.menuBackdrop,{255,255,255,163});
+    DrawTexturePro(playWin.songArtT,src,playWin.songArt,{0,0},0.0f, WHITE);
     //  darken and outlined
     if(playWin.arthover > 0.01f){
         DrawRectangleRec(playWin.songArt, Fade(BLACK, 0.2f * playWin.arthover));

@@ -134,8 +134,9 @@ Texture2D makearttexture(const std::vector<unsigned char>& data){
         std::cout << "image decoding fail";
         return {};
     }
-    ImageBlurGaussian(&image,3);
+    // ImageBlurGaussian(&image,3);
     Texture2D tex = LoadTextureFromImage(image);
+    SetTextureFilter(tex, TEXTURE_FILTER_BILINEAR);
     UnloadImage(image);
     return tex;
 }
@@ -193,7 +194,7 @@ int main(){
             {255,255,255,200});
             
             updateSearch(mouseimg);
-            if(hasCurrenttrack&& !currenttrack.albumImageUrl.empty() && currenttrack.albumImageUrl != loadedarturl){
+            if(hasCurrenttrack && !currenttrack.albumImageUrl.empty() && currenttrack.albumImageUrl != loadedarturl && !artloading){
                 loadedarturl = currenttrack.albumImageUrl;
                 std::string url = loadedarturl;
                 arttask = std::async(std::launch::async, [url](){return downloadbytes(url);});
@@ -222,8 +223,9 @@ int main(){
                 if(newart.id !=0){
                     if(playWin.songArtT.id !=0) {
                         UnloadTexture(playWin.songArtT);
-                        playWin.songArtT = newart;
                     }
+                        playWin.songArtT = newart;
+                    
                 }
             }
             //searching
