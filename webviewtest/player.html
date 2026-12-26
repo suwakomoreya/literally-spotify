@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>webview playback test</title>
+<style>
+  body{font:16px -apple-system,sans-serif;margin:32px;max-width:640px}
+  button{font-size:20px;padding:12px 24px;margin-right:8px}
+  #status{font-size:18px;margin:20px 0}
+  #log{font:12px ui-monospace,monospace;white-space:pre-wrap;color:#555}
+</style>
+<h1>Playback test</h1>
+<button id="play" disabled>Play test</button><button id="stop" disabled>Stop</button>
+<div id="status">Loading Spotify player…</div>
+<div id="log"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const setStatus = text => $('status').textContent = text;
+
+// show it on the page + send it to the terminal
+function report(name, data = null){
+  $('log').textContent += name + (data === null ? '' : '  ' + JSON.stringify(data)) + '\n';
+  fetch('/event', {method: 'POST', body: JSON.stringify({name, data})}).catch(() => {});
+}
+const errText = e => e && e.name ? `${e.name}: ${e.message}` : String(e);
+
+window.addEventListener('error', e => report('js_error', {message: e.message, at: `${e.filename}:${e.lineno}`}));
+window.addEventListener('unhandledrejection', e => report('js_unhandled_rejection', errText(e.reason)));
+const realConsoleError = console.error;
+console.error = (...args) => { report('console_error', args.map(errText).join(' ')); realConsoleError(...args); };
+
+const getToken = async () => {
+  const res = await fetch('/token', {headers: {'X-Webviewtest': '1'}});
+  if(!res.ok) throw new Error('token request failed: ' + res.status);
+  return res.text();
+};
+async function spotify(method, path, body){
+  return fetch('https://api.spotify.com/v1' + path, {
+    method,
+    headers: {Authorization: 'Bearer ' + await getToken(), ...(body && {'Content-Type': 'application/json'})},
+    body: body && JSON.stringify(body),
+  });
+}
+
+// ---------- what can this browser do ----------
+async function checkEnvironment(){
+  report('environment', {
+    isSecureContext: window.isSecureContext,
+    userAgent: navigator.userAgent,
+    emeApi: 'requestMediaKeySystemAccess' in navigator,
+    MediaSource: 'MediaSource' in window,
+    ManagedMediaSource: 'ManagedMediaSource' in window,
+  });
+  const config = [{
+    initDataTypes: ['cenc', 'sinf', 'skd'],
+    audioCapabilities: [{contentType: 'audio/mp4; codecs="mp4a.40.2"'}],
+  }];
+  const systems = {
+    'FairPlay com.apple.fps': 'com.apple.fps',
+    'FairPlay com.apple.fps.1_0': 'com.apple.fps.1_0',
+    'Widevine com.widevine.alpha': 'com.widevine.alpha',
+  };
+  for(const [label, id] of Object.entries(systems)){
+    try{
+      const access = await navigator.requestMediaKeySystemAccess(id, config);
+      await access.createMediaKeys(); // being "accepted" means little if the keys cant be made
+      report('key_system', {[label]: 'ACCEPTED'});
+    }catch(e){
+      report('key_system', {[label]: 'rejected, ' + errText(e)});
+    }
+  }
+}
+
+// ---------- the spotify player ----------
+let player, deviceId;
+window.onSpotifyWebPlaybackSDKReady = () => {
+  report('sdk_loaded');
+  player = new Spotify.Player({
+    name: 'webview playback test',
+    getOAuthToken: cb => getToken().then(cb, e => report('token_error', errText(e))),
+    volume: 0.5,
+  });
+  player.addListener('ready', ({device_id}) => {
+    deviceId = device_id;
+    report('ready', {device_id});
+    setStatus('Ready. Click "Play test" and listen.');
+    $('play').disabled = $('stop').disabled = false;
+  });
+  player.addListener('not_ready', ({device_id}) => report('not_ready', {device_id}));
+  for(const name of ['initialization_error', 'authentication_error', 'account_error', 'playback_error']){
+    player.addListener(name, ({message}) => { report(name, {message}); setStatus(`${name}: ${message}`); });
+  }
+  player.addListener('autoplay_failed', () => { report('autoplay_failed'); setStatus('autoplay_failed'); });
+  player.addListener('player_state_changed', s => report('player_state_changed', s && {
+    paused: s.paused, position: s.position, duration: s.duration, track: s.track_window?.current_track?.name,
+  }));
+  player.connect().then(ok => report('connect', {ok}), e => report('connect', errText(e)));
+};
+
+$('play').onclick = async event => {
+  // has to be the first thing in the click, before any await, or the browser stops counting it as a real click
+  const activated = player.activateElement();
+  report('click', {isTrusted: event.isTrusted});
+  try{
+    await activated;
+    report('activateElement', 'ok');
+
+    const found = await spotify('GET', '/search?type=track&limit=1&q=' + encodeURIComponent('seasons wave to earth'));
+    if(!found.ok) return report('search_failed', {status: found.status, body: await found.text()});
+    const track = (await found.json()).tracks.items[0];
+    report('track', {name: track.name, artist: track.artists[0].name, uri: track.uri});
+
+    const started = await spotify('PUT', '/me/player/play?device_id=' + deviceId, {uris: [track.uri]});
+    report('play_request', {status: started.status, body: started.ok ? undefined : await started.text()});
+    if(started.ok) await watchPosition();
+  }catch(e){ report('play_failed', errText(e)); }
+};
+$('stop').onclick = event => { report('stop_click', {isTrusted: event.isTrusted}); player.pause(); };
+
+// "ready" proves nothing. sample the position once a second for 15s and see if it moves
+async function watchPosition(){
+  setStatus('Playing? Listen for sound…');
+  const samples = [];
+  for(let i = 0; i < 15; i++){
+    await new Promise(r => setTimeout(r, 1000));
+    const s = await player.getCurrentState();
+    samples.push(s ? (s.paused ? `paused@${s.position}` : s.position) : null);
+  }
+  const moving = samples.filter(Number.isFinite);
+  const advanced = moving.length ? moving.at(-1) - moving[0] : 0;
+  report('position_samples_ms', samples);
+  // ask spotifys side too, as a second opinion
+  const res = await spotify('GET', '/me/player');
+  const remote = res.status === 200 ? await res.json() : null;
+  report('spotify_says', remote ? {is_playing: remote.is_playing, progress_ms: remote.progress_ms, on_this_device: remote.device.id === deviceId} : {status: res.status});
+  report('POSITION_CHECK', {moved: advanced > 5000, advanced_ms: advanced});
+  setStatus(`Position moved ${(advanced / 1000).toFixed(1)}s in 15s. Did you hear it?`);
+}
+
+checkEnvironment().then(() => {
+  const sdk = document.createElement('script');
+  sdk.src = 'https://sdk.scdn.co/spotify-player.js';
+  sdk.onerror = () => { report('sdk_load_failed'); setStatus('The Spotify SDK script did not load.'); };
+  document.head.append(sdk);
+});
+</script>
