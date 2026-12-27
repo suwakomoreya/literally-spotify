@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+    <body>
+        <h1 id="status">loading</h1>
+            <script>
+                let player;
+                function show(text){
+                    document.getElementById("status").textContent = text;
+
+                }
+                //when loaded, spotify call https://developer.spotify.com/business/documentation/web-playback-sdk/reference#spotifyplayer
+                window.onSpotifyWebPlaybackSDKReady = () => {
+                    Player = new Spotify.player({
+                        name: "spotioo",
+                        volume: 0.5,
+                        getOAuthToken: async (giveToken) =>{
+                            const res = await fetch("/token");
+                            giveToken(await res.text());
+                        }
+                    });
+                    player.addListener('ready', ({ device_id})=> {
+                        show("ready");
+                        fetch("/ready", {method: "POST", body: device_id});
+                    });
+                    player.addListener("initialization_error", (e) => show("init error " + e.message));
+                    player.addListener("authentication_error", (e) => show("auth error " + e.message));
+                    player.addListener("account_error", (e) => show("acc error " + e.message));
+                    
+                    // player.connect();
+                    // will remove below cause i dont want extra 
+                    player.connect().then(success => {
+                        if(success){
+                            show("webplay connected");
+                        }
+                    })
+                };
+            </script>
+            <script src="https://sdk.scdn.co/spotify-player.js"></script>
+    </body>
+</html>
+ 
