@@ -170,6 +170,7 @@ int main(){
         SpotifyToken token = auth.authenticate();
         spotify = std::make_unique<SpotifyAPI>(token);
         spotify->getCurrentUser();
+        startPlayerServer(token);
         sbar.results = convertTracks(spotify->searchTracks("starfall"));
     }
     catch(const std::exception& e){
@@ -180,7 +181,6 @@ int main(){
         sbar.results.push_back({"Seasons","Wave to Earth", "0.02 Summer Flows", 4});
     }*/
     pullSongData();
-    startPlayerServer();
     openhiddenwebview(GetWindowHandle(),"http://127.0.0.1:2000/");
     while(!WindowShouldClose()){
         mouseimg = GetMousePosition();

@@ -26,8 +26,16 @@
                     player.addListener("authentication_error", (e) => show("auth error " + e.message));
                     player.addListener("account_error", (e) => show("acc error " + e.message));
                     
-                }
+                    // player.connect();
+                    // will remove below cause i dont want extra 
+                    player.connect().then(success => {
+                        if(success){
+                            show("webplay connected");
+                        }
+                    })
+                };
             </script>
+            <script src="https://sdk.scdn.co/spotify-player.js"></script>
     </body>
 </html>
  
