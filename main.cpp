@@ -1,3 +1,4 @@
+#include "src/hiddenwebview.h"
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #define NOGDI
@@ -7,6 +8,7 @@
 #include "src/spotify/api.h"
 #include "src/spotify/auth.h"
 #include "src/spotify/models.h"
+#include "src/spotify/playerserver.h"
 
 // #include <windows.h>
 // #include <wrl.h>
@@ -178,6 +180,8 @@ int main(){
         sbar.results.push_back({"Seasons","Wave to Earth", "0.02 Summer Flows", 4});
     }*/
     pullSongData();
+    startPlayerServer();
+    openhiddenwebview(GetWindowHandle(),"http://127.0.0.1:2000/");
     while(!WindowShouldClose()){
         mouseimg = GetMousePosition();
         if(!sbar.results.empty()){
@@ -276,6 +280,8 @@ int main(){
         EndDrawing();
     }    
     UnloadTexture(background);
+    closehiddenwebview();
+    stopPlayerServer();
     return 0;
 }
 
