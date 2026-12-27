@@ -295,10 +295,12 @@ int main(){
             DrawCircleV(mouseimg, 5 , mousecolor);
             
             //test tools;
+            /* reset playwin to the middle...
             if(IsKeyPressed(KEY_R)){
                 playWin.bounds.x = screenw/3;
                 playWin.bounds.y = screenh/5;
             }
+            */
             
         EndDrawing();
     }    

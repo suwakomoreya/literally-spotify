@@ -3,7 +3,7 @@
 #include <Foundation/Foundation.h>
 #import <WebKit/WebKit.h>
 #include "hiddenwebview.h"
-const bool showwebview = true; //relax bro im just testing stuff (its kinda obvious what this does)
+const bool showwebview = false; //relax bro im just testing stuff (its kinda obvious what this does)
 static WKWebView* webview = nil;
 
 void openhiddenwebview(void *window, const std::string& url){
