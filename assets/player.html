@@ -15,7 +15,7 @@
             window.onunhandledrejection = (e) => show("js error: " + e.reason);
             window.onSpotifyWebPlaybackSDKReady = () => {
                 show("1. spoti script loaded");
-                player = new Spotify.player({
+                Player = new Spotify.player({
                     name: "spotioo",
                     volume: 0.5,
                     getOAuthToken: async (giveToken) =>{
