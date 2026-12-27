@@ -13,6 +13,7 @@ static std::string deviceId;
 
 std::string getDeviceId(){
     std::lock_guard<std::mutex> lock(deviceLock);
+    return deviceId;
 }
 
 void startPlayerServer(const SpotifyToken& token){

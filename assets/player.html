@@ -10,7 +10,7 @@
                 }
                 //when loaded, spotify call https://developer.spotify.com/business/documentation/web-playback-sdk/reference#spotifyplayer
                 window.onSpotifyWebPlaybackSDKReady = () => {
-                    player = new Spotify.player({
+                    Player = new Spotify.player({
                         name: "spotioo",
                         volume: 0.5,
                         getOAuthToken: async (giveToken) =>{
@@ -20,7 +20,7 @@
                     });
                     player.addListener('ready', ({ device_id})=> {
                         show("ready");
-                        fetch("/ready", {method: "POST", body: info.device_id});
+                        fetch("/ready", {method: "POST", body: device_id});
                     });
                     player.addListener("initialization_error", (e) => show("init error " + e.message));
                     player.addListener("authentication_error", (e) => show("auth error " + e.message));
