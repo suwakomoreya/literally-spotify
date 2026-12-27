@@ -34,6 +34,9 @@ size_t writeImageData(char* ptr, size_t size, size_t nmemb, void* userdata){
 // conversion 
 std::future<std::vector<trackInfo>> searchTask;
 bool searchrunning = false;
+std::future<void> playTask;
+bool playRunning = false;
+std::string playingUri; // song we told spotify 2 play
 std::vector<trackInfo> convertTracks(const std::vector<SpotifyTrack>& spotifyTracks){
     std::vector<trackInfo> results;
     for(const auto& track : spotifyTracks){
@@ -230,6 +233,26 @@ int main(){
                     }
                         playWin.songArtT = newart;
                     
+                }
+            }
+            if(spotify && hasCurrenttrack && currenttrack.uri != playingUri && !playRunning){
+                std::string device = getDeviceId();
+                if(!device.empty()){
+                    playingUri = currenttrack.uri;
+                    std::string uri = playingUri;
+                    playTask = std::async(std::launch::async, [&spotify,uri, device](){
+                        spotify->playTrack(uri,device);
+                    });
+                    playRunning= true;
+                }
+            }
+            if(playRunning && playTask.wait_for(std::chrono::seconds(0))== std::future_status::ready){
+                playRunning = false;
+                try{
+                    playTask.get();
+                }
+                catch(const std::exception& e){
+                    std::cerr << e.what() << std::endl;
                 }
             }
             //searching

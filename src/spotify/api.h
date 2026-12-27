@@ -5,6 +5,7 @@
 #include <nlohmann/json.hpp>
 #include "auth.h"
 #include "models.h"
+
 static size_t writeCallback(void* contents, size_t size, size_t nmemb, std::string* response){
     auto* userdata = static_cast<std::string*>(response);
     size_t totalSize = size *nmemb;
@@ -16,6 +17,7 @@ class SpotifyAPI{
         SpotifyAPI(const SpotifyToken& token);
         void getCurrentUser(); // grab authenticated users data
         std::vector<SpotifyTrack> searchTracks(const std::string& query);
+        void playTrack(const std::string& uri, const std::string& deviceid);
     private:
         std::string accessToken;
 };

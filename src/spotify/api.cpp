@@ -128,3 +128,40 @@ std::vector<SpotifyTrack> SpotifyAPI::searchTracks(const std::string& query){
     return tracks;
 }
 
+void SpotifyAPI::playTrack(const std::string& uri, const std::string& deviceid){
+    CURL* curl = curl_easy_init();
+    if(!curl){
+        throw std::runtime_error("failed to init curl");
+    }
+    std::string url = "https://api.spotify.com/v1/me/player/play?device_id=" + deviceid;
+    // {"uris":["spotify:track..."]}
+    json body;
+    body["uris"] = json::array({uri});
+    std::string bodyText = body.dump();
+
+    struct curl_slist* headers = nullptr;
+    headers = curl_slist_append(headers, ("Authorization: Bearer " + accessToken).c_str());
+    headers = curl_slist_append(headers, "Content-Type: application/json");
+
+    std::string response;
+    curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+    curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, "PUT");
+    curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
+    curl_easy_setopt(curl, CURLOPT_POSTFIELDS, bodyText.c_str());
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, writeCallback);
+    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 15L);
+
+    CURLcode result = curl_easy_perform(curl);
+    long statuscode = 0;
+    curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &statuscode);
+    curl_slist_free_all(headers);
+    curl_easy_cleanup(curl);
+    if(result != CURLE_OK){
+        throw std::runtime_error("play request fail: " + std::string(curl_easy_strerror(result)));
+    }
+    if(statuscode <200 || statuscode >=300){
+        throw std::runtime_error("play return http " + std::to_string(statuscode) +": " + response);
+    }
+
+}
