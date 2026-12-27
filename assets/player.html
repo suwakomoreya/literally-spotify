@@ -10,6 +10,36 @@
                 line.textContent = text;
                 document.getElementById("log").appendChild(line);
             }
+            //show js errors
+            window.onerror = (message) => show("error: "+ message);
+            window.onunhandledrejection = (e) => show("js error: " + e.reason);
+            window.onSpotifyWebPlaybackSDKReady = () => {
+                show("1. spoti script loaded");
+                player = new Spotify.player({
+                    name: "spotioo",
+                    volume: 0.5,
+                    getOAuthToken: async (giveToken) =>{
+                        const res = await fetch("/token");
+                        const token = await res.text();
+                        show("2. token: status " + res.status + ", length " + token.length);
+                        giveToken(token);
+                    }
+                });
+                // --
+                player.addListener("ready", ({device_id}) =>{
+                    show("4. ready");
+                    fetch("/ready", {method: "POST", body:device_id});
+                });
+                player.addListener("not_ready", () => show("went offline"));
+                player.addListener("initialization_error", (e) => show("init error: " + e.message));
+                player.addListener("authentication_error", (e) => show("auth error: " + e.message));
+                player.addListener("account_error", (e) => show("account error: " + e.message));
+
+                player.connect().then((success) => show("3. connected: " + success));
+
+            };
         </script>
+        <script src="https://sdk.scdn.co/spotify-player.js"
+            onerror="show('spoti script failed to load')"></script>
     </body>
 </html>
