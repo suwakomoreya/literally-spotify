@@ -20,6 +20,9 @@ class SpotifyAPI{
         //  
         void playTrack(const std::string& uri, const std::string& deviceid);
         void pauseTrack(const std::string& uri, const std::string& deviceid);
+        void backTrack(const std::string& uri, const std::string& deviceid);
+        void skipTrack(const std::string& uri, const std::string& deviceid);
+        void resumeTrack(const std::string& uri, const std::string& deviceid);
     private:
         std::string accessToken;
 };
