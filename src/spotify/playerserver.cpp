@@ -25,6 +25,7 @@ void startPlayerServer(const SpotifyToken& token){
         page << file.rdbuf();
         res.set_content(page.str(),"text/html");
     });
+
     server.Get("/token",[](const httplib::Request& req, httplib::Response& res){
         if(req.get_header_value("Host")!= "127.0.0.1:2000"){
             res.status = 403;
@@ -33,6 +34,7 @@ void startPlayerServer(const SpotifyToken& token){
         res.set_header("Cache-Control","no-store");
         res.set_content(accessToken, "text/plain");
     });
+    
     //send the deviceid
     server.Post("/ready",[](const httplib::Request& req, httplib::Response& res){
         std::lock_guard<std::mutex> lock(deviceLock);

@@ -17,7 +17,9 @@ class SpotifyAPI{
         SpotifyAPI(const SpotifyToken& token);
         void getCurrentUser(); // grab authenticated users data
         std::vector<SpotifyTrack> searchTracks(const std::string& query);
+        //  
         void playTrack(const std::string& uri, const std::string& deviceid);
+        void pauseTrack(const std::string& uri, const std::string& deviceid);
     private:
         std::string accessToken;
 };
