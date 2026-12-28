@@ -159,6 +159,7 @@ int main(){
     HideCursor();
     userfont = LoadFont("assets/fonts/SpotifyMix-Bold.ttf");
     Vector2 mouseimg = {-100.0f,-100.0f};
+
     ImageBlurGaussian(&backgroundimage,10);
     Texture2D background = LoadTextureFromImage(backgroundimage);
     std::cout << std::filesystem::current_path() << std::endl;
@@ -195,6 +196,40 @@ int main(){
     openhiddenwebview(GetWindowHandle(),"http://127.0.0.1:2000/");
     while(!WindowShouldClose()){
         //new login
+
+        if(IsFileDropped()){
+            FilePathList files = LoadDroppedFiles();
+            if(files.count >0){
+                Image img = LoadImage(files.paths[0]);
+                if(IsImageValid(img)){
+                    //center crp, no stretch
+                    float screenaspect = (float)screenw/screenh;
+                    float w = (float)img.width;
+                    float h = (float)img.height;
+                    if(w/h > screenaspect){ // too wide, trim sides
+                        float newW = h*screenaspect;
+                        ImageCrop(&img, {(w-newW)/2, 0 , newW,h});
+
+                    }
+                    else{ // too tall, trim topn bottom
+                        float newH = w/ screenaspect;
+                        ImageCrop(&img, {0,(h-newH)/2, w, newH});
+                    }
+                    ImageResize(&img, screenw,screenh);
+                    ImageBlurGaussian(&img, 10);
+
+                    Texture2D newbg = LoadTextureFromImage(img);
+                    if(newbg.id !=0){
+                        UnloadTexture(background);
+                        background = newbg;
+                    }
+                    UnloadImage(img);
+                }
+            }
+            UnloadDroppedFiles(files);
+        }
+
+
         auto now = std::chrono::system_clock::now();
         if(spotify && !refreshRunning && now > refreshAt){
             std::string oldRefresh = token.refreshToken;
