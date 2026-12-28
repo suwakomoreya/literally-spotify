@@ -650,3 +650,31 @@ inline void dragObjects(Vector2& mouse){
         inertiaBox->y += dragVelocity.y * GetFrameTime();
     }
 }
+//botom bar
+float status =0.0f;
+void drawStatusBar(Vector2 mouse, bool loggedIn, bool connected, const std::string& username){
+    const float barHeight = 36.0f;
+    //while hidden i need a area for it to contact
+    float hoverArea = status >  0.01f? barHeight : 12.0f;
+    bool over =IsCursorOnScreen() && mouse.y > screenh - hoverArea;
+    status = hoverstepps(status, over);
+    if(status < 0.01f){
+        return;
+    }
+
+    Color dot = RED;
+    std::string text = "not logged in";
+    if(loggedIn && connected){
+        dot = GREEN;
+        text = "connected: " + username;
+
+    }
+    else if(loggedIn){
+        dot = YELLOW;
+        text = "connecting 2 spotify";
+    }
+    float y = screenh - barHeight*status;
+    DrawRectangleRec({0,y, (float)screenw, barHeight}, Fade(BLACK, 0.6f));
+    DrawCircleV({20,y + barHeight/2},5,dot);
+    DrawTextEx(userfont, text.c_str(), {34,y + 10}, 16, .5f, WHITE);    
+}

@@ -18,7 +18,7 @@ std::string SpotifyAPI::getToken(){
 void SpotifyAPI::setVolume(int percent, const std::string& deviceid){
     sendCommand("PUT", "/volume?volume_percent=" + std::to_string(percent) + "&device_id=" + deviceid);
 }
-void SpotifyAPI::getCurrentUser(){
+std::string SpotifyAPI::getCurrentUser(){
     CURL* curl = curl_easy_init();
 
     if(!curl){
@@ -54,6 +54,8 @@ void SpotifyAPI::getCurrentUser(){
     json user = json::parse(response);
     std::cout << "username: " << user.value("display_name", "Unknown") << '\n';
     std::cout << "uid" << user.value("id","unknown") << '\n';
+
+    return user.value("display_name", "Unknown");
 }
 void SpotifyAPI::sendCommand(const std::string& method, const std::string& path){
     CURL* curl = curl_easy_init();

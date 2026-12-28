@@ -192,13 +192,15 @@ int main(){
     std::unique_ptr<SpotifyAPI> spotify;
     SpotifyAuth auth ("23bea16e2a8e479fb35233486ce6d8d4"); // clientid
     SpotifyToken token{};
+    std::string username;
+
     std::chrono::system_clock::time_point refreshAt;
     try{
         token = auth.authenticate();
         refreshAt = std::chrono::system_clock::now() + std::chrono::seconds(token.expiresIn- 300);
         spotify = std::make_unique<SpotifyAPI>(token);
 
-        spotify->getCurrentUser();
+        username = spotify->getCurrentUser();
         startPlayerServer(token);
         sbar.results = convertTracks(spotify->searchTracks("Wave to Earth"));
     }
@@ -488,6 +490,7 @@ int main(){
             else{
                 mousecolor = BLACK;
             }
+            drawStatusBar(mouseimg, !username.empty(), !getDeviceId().empty(),username);
             DrawCircleV(mouseimg, 5 , mousecolor);
             
             //test tools;

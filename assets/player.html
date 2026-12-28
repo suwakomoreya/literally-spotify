@@ -30,7 +30,12 @@
                     show("4. ready");
                     fetch("/ready", {method: "POST", body:device_id});
                 });
-                player.addListener("not_ready", () => show("went offline"));
+                
+                player.addListener("not_ready", () => {
+                    show("went offline");
+                    fetch("/ready", {method: "POST", body: ""});
+                });
+                //player.addListener("not_ready", () => show("went offline"));
                 player.addListener("initialization_error", (e) => show("init error: " + e.message));
                 player.addListener("authentication_error", (e) => show("auth error: " + e.message));
                 player.addListener("account_error", (e) => show("account error: " + e.message));

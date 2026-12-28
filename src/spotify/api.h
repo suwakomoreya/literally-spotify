@@ -15,7 +15,7 @@ static size_t writeCallback(void* contents, size_t size, size_t nmemb, std::stri
 class SpotifyAPI{
     public:
         SpotifyAPI(const SpotifyToken& token);
-        void getCurrentUser(); // grab authenticated users data
+        std::string getCurrentUser(); // grab authenticated users data
         std::vector<SpotifyTrack> searchTracks(const std::string& query);
         void sendCommand(const std::string& method, const std::string& path);
         void playTrack(const std::vector<std::string>& uris, const std::string& deviceid);
@@ -27,7 +27,7 @@ class SpotifyAPI{
         void seekTrack(int position, const std::string& deviceid);
         void setToken(const SpotifyToken& token);
         void setVolume(int percent, const std::string& deviceid);
-        
+
     private:
         std::string accessToken;
         std::mutex tokenlock;
