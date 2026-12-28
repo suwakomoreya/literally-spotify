@@ -187,6 +187,9 @@ int main(){
     openhiddenwebview(GetWindowHandle(),"http://127.0.0.1:2000/");
     while(!WindowShouldClose()){
         mouseimg = GetMousePosition();
+        playerstate state = getplayerstate();
+        isPlaying = !state.paused;
+        playWin.progress = state.duration> 0 ? state.position / state.duration : 0.0f;
         if(!sbar.results.empty()){
             updatePlay(mouseimg,sbar.results[0]);
         }
@@ -244,7 +247,24 @@ int main(){
                         spotify->playTrack(uri,device);
                     });
                     playRunning= true;
+                    
                 }
+            }
+            //pauseplay
+            bool overPlay = CheckCollisionPointCircle(mouseimg, playWin.btnCenters[1], 13.0f) && !CheckCollisionPointRec(mouseimg, sbar.bounds);
+            if(overPlay && IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !playingUri.empty() && !playRunning){
+                std::string device = getDeviceId();
+                bool shouldpause = isPlaying;
+                playTask = std::async(std::launch::async, [&spotify,device, shouldpause](){
+                    if(shouldpause){
+                        spotify ->pauseTrack(device);
+                    }
+                    else{
+                        spotify-> resumeTrack(device);
+                    }
+                    playRunning=false;
+                    
+                });
             }
             if(playRunning && playTask.wait_for(std::chrono::seconds(0))== std::future_status::ready){
                 playRunning = false;

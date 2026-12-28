@@ -5,3 +5,9 @@ void startPlayerServer(const SpotifyToken& token);
 void stopPlayerServer();
 
 std::string getDeviceId();
+struct playerstate{
+    bool paused = true;
+    float position=0; //ms
+    float duration =0;
+};
+playerstate getplayerstate();

@@ -131,6 +131,7 @@ playWindow playWin;
 searchBar sbar;
 SpotifyTrack currenttrack;
 bool hasCurrenttrack = false;
+bool isPlaying = true;
 std::string trackIdv = "0";
 inline void dragObjects(Rectangle& box, bool& dragging, Vector2& offset, Vector2& mouse);
 // Texture2D downloadalbumart(const std::string& url);
@@ -525,8 +526,20 @@ void drawPlay(const trackInfo& track){
     for(int i=0;i<3;i++){
         float h= playWin.btnHover[i];
         DrawCircleV(playWin.btnCenters[i], 13.0f + 2.0f*h, mixColor(WHITE, textColor,h));
+        if(i==1){
+            Vector2 c= playWin.btnCenters[1];
+            Color icon = mixColor(textColor, WHITE, h);
+            if(isPlaying){ //pause?
+                DrawRectangleRec({c.x - 5, c.y- 6,3,12},icon);
+                DrawRectangleRec({c.x+2,c.y-6,3,12},icon);
+            }
+            else{ //play?
+                DrawTriangle({c.x-4, c.y-6},{c.x-4,c.y+6}, {c.x+6,c.y}, icon);
+            }
+        }
     }
 }
+
 // IF the mouse is actually on something clickable cause it hasnt been distinguishable from here lately ()
 /*
 bool mouseovercontol(Vector2 mouse){
