@@ -37,6 +37,7 @@ bool searchrunning = false;
 std::future<void> playTask;
 bool playRunning = false;
 std::string playingUri; // song we told spotify 2 play
+std::string reporteduri; // last song webview updated
 std::vector<trackInfo> convertTracks(const std::vector<SpotifyTrack>& spotifyTracks){
     std::vector<trackInfo> results;
     for(const auto& track : spotifyTracks){
@@ -190,6 +191,13 @@ int main(){
         playerstate state = getplayerstate();
         isPlaying = !state.paused;
         playWin.progress = state.duration> 0 ? state.position / state.duration : 0.0f;
+        //spotify moved to another song byitself
+        if(state.uri !=reporteduri){
+            reporteduri =state.uri;
+            int i = queueIndex(reporteduri);
+            if(i>=0 && reporteduri!= playingUri && !playRunning);
+            setCurrentTrack(playqueue[i]);
+        }
         if(!sbar.results.empty()){
             updatePlay(mouseimg,sbar.results[0]);
         }

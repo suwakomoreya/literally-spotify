@@ -34,12 +34,19 @@
                 player.addListener("initialization_error", (e) => show("init error: " + e.message));
                 player.addListener("authentication_error", (e) => show("auth error: " + e.message));
                 player.addListener("account_error", (e) => show("account error: " + e.message));
-                player.addListener("player_state_changed", (state)=>{
-                    const info = state?
-                    {paused: state.paused, position: state.position, duration: state.duration}
-                    : {paused: true, position: 0, duration:0};
+
+                function sendstate(state){
+                    const track = state?.track_window?.current_track;
+                    const info = state
+                    ? {paused: state.paused, position: state.position, duration: state.duration, 
+                        uri: track?.linked_from?.uri || track?.uri || ""
+                    }
+                    : {paused : true, position : 0, duration:0, uri: ""};
                     fetch("/state", {method: "POST", body: JSON.stringify(info)});
-                });
+                }
+                player.addListener("player_state_changed", sendstate);
+                setInterval(async () => sendstate(await player.getCurrentState()),1000);
+
                 player.connect().then((success) => show("3. connected: " + success));
 
             };

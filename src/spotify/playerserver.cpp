@@ -69,6 +69,7 @@ void startPlayerServer(const SpotifyToken& token){
         laststate.paused = data.value("paused",true);
         laststate.position = data.value("position", 0.0f);
         laststate.duration = data.value("duration", 0.0f);
+        laststate.uri = data.value("uri","");
         lastUpdate = std::chrono::steady_clock::now();
         res.status = 204;
     });

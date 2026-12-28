@@ -9,5 +9,6 @@ struct playerstate{
     bool paused = true;
     float position=0; //ms
     float duration =0;
+    std::string uri;
 };
 playerstate getplayerstate();
