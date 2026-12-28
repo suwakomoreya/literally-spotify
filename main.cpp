@@ -146,7 +146,7 @@ Color pickcolor(const Image& image){
         float weight = hsv.y * hsv.z + 0.01f; // colorful + bright "weighs" more;
         r += pixels[i].r * weight;
         g += pixels[i].g *weight;
-        b += pixels[i].g * weight;
+        b += pixels[i].b * weight;
         total +=weight;
     }
     UnloadImageColors(pixels);
@@ -172,9 +172,6 @@ Texture2D makearttexture(const std::vector<unsigned char>& data){
     // ImageBlurGaussian(&image,3);
     Texture2D tex = LoadTextureFromImage(image);
     SetTextureFilter(tex, TEXTURE_FILTER_BILINEAR);
-    startcolor = textColor;
-    targetcolor = pickcolor(image);
-    colorT = 0.0f;
     UnloadImage(image);
     return tex;
 }
@@ -254,7 +251,7 @@ int main(){
     while(!WindowShouldClose()){
         // color text fade
         if(colorT < 1.0f){
-            colorT *= GetFrameTime() / 0.8f; // .6 sec
+            colorT += GetFrameTime() / 0.8f; // .6 sec
             textColor = mixColor(startcolor,targetcolor,colorT);
         }
         //new bg change
@@ -286,8 +283,11 @@ int main(){
                             background = nextbg;
                         }
                         nextbg = newbg;
-                        circlecenter = mouseimg; // from where i dropepd it
+                        circlecenter = GetMousePosition(); // from where i dropepd it
                         circleT = 0.0f;
+                        startcolor = textColor;
+                        targetcolor = pickcolor(img);
+                        colorT = 0.0f;
                     }
                     UnloadImage(img);
                 }
