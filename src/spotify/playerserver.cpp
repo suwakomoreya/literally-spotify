@@ -35,9 +35,13 @@ playerstate getplayerstate(){
     }
     return now;
 }
-
-void startPlayerServer(const SpotifyToken& token){
+static std::mutex tokenLock;
+void setServerToken(const SpotifyToken& token){
+    std::lock_guard<std::mutex> lock(tokenLock);
     accessToken = token.accessToken;
+}
+void startPlayerServer(const SpotifyToken& token){
+    setServerToken(token);
     //send player page
     server.Get("/",[](const httplib::Request& req, httplib::Response& res){
         std::ifstream file("assets/player.html");
@@ -52,6 +56,7 @@ void startPlayerServer(const SpotifyToken& token){
             return;
         }
         res.set_header("Cache-Control","no-store");
+        std::lock_guard<std::mutex> lock(tokenLock);
         res.set_content(accessToken, "text/plain");
     });
     

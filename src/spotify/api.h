@@ -5,7 +5,7 @@
 #include <nlohmann/json.hpp>
 #include "auth.h"
 #include "models.h"
-
+#include <mutex>
 static size_t writeCallback(void* contents, size_t size, size_t nmemb, std::string* response){
     auto* userdata = static_cast<std::string*>(response);
     size_t totalSize = size *nmemb;
@@ -25,7 +25,9 @@ class SpotifyAPI{
         void resumeTrack( const std::string& deviceid);
 
         void seekTrack(int position, const std::string& deviceid);
-
+        void setToken(const SpotifyToken& token);
     private:
         std::string accessToken;
+        std::mutex tokenlock;
+        std::string getToken();
 };

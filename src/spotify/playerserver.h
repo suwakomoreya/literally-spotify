@@ -3,7 +3,7 @@
 #include "auth.h"
 void startPlayerServer(const SpotifyToken& token);
 void stopPlayerServer();
-
+void setServerToken(const SpotifyToken& token);
 std::string getDeviceId();
 struct playerstate{
     bool paused = true;

@@ -7,6 +7,14 @@
 using json = nlohmann::json;
 
 SpotifyAPI::SpotifyAPI(const SpotifyToken& token) : accessToken(token.accessToken){}
+void SpotifyAPI::setToken(const SpotifyToken& token){
+    std::lock_guard<std::mutex> lock(tokenlock);
+    accessToken = token.accessToken;
+}
+std::string SpotifyAPI::getToken(){
+    std::lock_guard<std::mutex> lock(tokenlock);
+    return accessToken;
+}
 void SpotifyAPI::getCurrentUser(){
     CURL* curl = curl_easy_init();
 

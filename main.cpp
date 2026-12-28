@@ -36,6 +36,8 @@ std::future<std::vector<trackInfo>> searchTask;
 bool searchrunning = false;
 std::future<void> playTask;
 bool playRunning = false;
+std::future<SpotifyToken> refreshTask;
+bool refreshRunning = false;
 std::string playingUri; // song we told spotify 2 play
 std::string reporteduri; // last song webview updated
 std::vector<trackInfo> convertTracks(const std::vector<SpotifyTrack>& spotifyTracks){
@@ -169,13 +171,17 @@ int main(){
     initPlay();
     initSearch();
     std::unique_ptr<SpotifyAPI> spotify;
+    SpotifyAuth auth ("23bea16e2a8e479fb35233486ce6d8d4"); // clientid
+    SpotifyToken token = auth.authenticate();
+    std::chrono::system_clock::time_point refreshAt;
     try{
-        SpotifyAuth auth("23bea16e2a8e479fb35233486ce6d8d4"); //clientid
-        SpotifyToken token = auth.authenticate();
+        token = auth.authenticate();
+        refreshAt = std::chrono::system_clock::now() + std::chrono::seconds(token.expiresIn- 300);
         spotify = std::make_unique<SpotifyAPI>(token);
+
         spotify->getCurrentUser();
         startPlayerServer(token);
-        sbar.results = convertTracks(spotify->searchTracks("starfall"));
+        sbar.results = convertTracks(spotify->searchTracks("Wave to Earth"));
     }
     catch(const std::exception& e){
         std::cerr << "spotify initialization fail: " << e.what() << std::endl;
@@ -187,6 +193,31 @@ int main(){
     pullSongData();
     openhiddenwebview(GetWindowHandle(),"http://127.0.0.1:2000/");
     while(!WindowShouldClose()){
+        //new login
+        auto now = std::chrono::system_clock::now();
+        if(spotify && !refreshRunning && now > refreshAt){
+            std::string oldRefresh = token.refreshToken;
+            refreshTask = std::async(std::launch::async,[&auth, oldRefresh](){
+                return auth.refresh(oldRefresh);
+            });
+            refreshRunning = true;
+        }
+        if(refreshRunning && refreshTask.wait_for(std::chrono::seconds(0)) == std::future_status::ready){
+            refreshRunning = false;
+            try{
+                token = refreshTask.get();
+                spotify->setToken(token);
+                setServerToken(token);
+                refreshAt = now + std::chrono::seconds(token.expiresIn - 300);
+                std::cout << "login refresh" << std::endl;
+            }
+            catch(const std::exception& e){
+                std::cerr << "refresh failed: " << e.what() << std::endl;
+                refreshAt = now+std::chrono::seconds(30); // try again
+            }
+        }
+
+
         mouseimg = GetMousePosition();
         playerstate state = getplayerstate();
         isPlaying = !state.paused;
@@ -196,6 +227,7 @@ int main(){
             reporteduri =state.uri;
             int i = queueIndex(reporteduri);
             if(i>=0 && reporteduri!= playingUri && !playRunning){
+                playingUri = reporteduri;
                 setCurrentTrack(playqueue[i]);
             }
         }
@@ -211,7 +243,7 @@ int main(){
         BeginDrawing();
             ClearBackground(BLACK);
             DrawTexturePro(background,{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0},0.0f,
-            {255,255,255,200});
+            {255,255,255,255});
             
             if(hasCurrenttrack && !currenttrack.albumImageUrl.empty() && currenttrack.albumImageUrl != loadedarturl && !artloading){
                 loadedarturl = currenttrack.albumImageUrl;
