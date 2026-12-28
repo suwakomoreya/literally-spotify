@@ -66,7 +66,7 @@ void startPlayerServer(const SpotifyToken& token){
     server.Post("/state",[](const httplib::Request& req, httplib::Response& res){
         auto data = nlohmann::json::parse(req.body);
         std::lock_guard<std::mutex> lock(statelock);
-        laststate.paused = data.value("passed",true);
+        laststate.paused = data.value("paused",true);
         laststate.position = data.value("position", 0.0f);
         laststate.duration = data.value("duration", 0.0f);
         lastUpdate = std::chrono::steady_clock::now();

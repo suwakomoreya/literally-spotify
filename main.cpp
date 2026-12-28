@@ -262,7 +262,7 @@ int main(){
                     else{
                         spotify-> resumeTrack(device);
                     }
-                    playRunning=false;
+                    playRunning=true;
                     
                 });
             }
