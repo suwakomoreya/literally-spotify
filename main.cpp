@@ -221,8 +221,30 @@ void loadSettings(){
     
 }
 Texture2D makebg(const std::string& path, Color& accent){
-    //
+    Image img = LoadImage(path.c_str());
+    if(!IsImageValid(img)) return{};
+    
+    float screenaspect = (float)screenw/screenh;
+    float w= (float)img.width;
+    float h= (float)img.height;
+    if( w/h > screenaspect){ // if its too wide, trim side
+        float newW = h* screenaspect;
+        ImageCrop(&img, {(w -newW)/ 2,0, newW, h});
+
+    }
+    else{
+        float newH = w/screenaspect;
+        ImageCrop(&img, {0, (h-newH)/2,w,newH});
+
+    }
+    ImageResize(&img, screenw,screenh);
+    ImageBlurGaussian(&img,10);
+    accent = pickcolor(img);
+    Texture2D tex = LoadTextureFromImage(img);
+    UnloadImage(img);
+    return tex;
 }
+
 
 
 
@@ -235,8 +257,20 @@ int main(){
     userfont = LoadFont("assets/fonts/SpotifyMix-Bold.ttf");
     Vector2 mouseimg = {-100.0f,-100.0f};
 
-    ImageBlurGaussian(&backgroundimage,10);
-    Texture2D background = LoadTextureFromImage(backgroundimage);
+    // ImageBlurGaussian(&backgroundimage,10);
+    // Texture2D background = LoadTextureFromImage(backgroundimage);
+    loadSettings();
+    playWin.volume = settings.volume;
+    volumechanged = true;
+    Color accent = textColor;
+    Texture2D background = makebg(settings.background, accent);
+    if(background.id ==0){ // picture removed or deleted
+        settings.background = "assets/wallpaper.png";
+        background = makebg(settings.background,accent);
+
+    }
+    textColor = accent;
+
     std::cout << std::filesystem::current_path() << std::endl;
     if(background.id == 0){
         TraceLog(LOG_ERROR,"background failed to load");
@@ -287,6 +321,7 @@ int main(){
             textColor = mixColor(startcolor,targetcolor,colorT);
         }
         //new bg change
+        
         if(IsFileDropped()){
             FilePathList files = LoadDroppedFiles();
             if(files.count >0){
