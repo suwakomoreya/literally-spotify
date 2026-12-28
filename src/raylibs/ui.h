@@ -95,6 +95,10 @@ struct playWindow{
     float artisthover = 0.0f;
     float albumhover = 0.0f;
     float windowhover = 0.0f;
+    Rectangle Volumebar;
+    float volume = 0.5;
+    bool volumedragging = true;
+    float volumehover = 0.0f;
 
 };
 struct searchBar{
@@ -299,7 +303,7 @@ void updateSearch(Vector2 mouse){
             for(auto& song: sbar.results){
                 if(CheckCollisionPointRec(mouse,song.bounds)){
                     setCurrentTrack(song);
-                    playqueue = sbar.results;
+                    playqueue = sbar.results;   
                     TraceLog(LOG_INFO, "track swap");
                     
                     break;
@@ -411,6 +415,7 @@ void layoutPlay(){
     playWin.menuBackdrop = {playWin.backdrop.x-5, playWin.backdrop.y + playWin.backdrop.height + 5, playWin.backdrop.width + 10, 66};
     playWin.timeBar = {playWin.menuBackdrop.x+13, playWin.menuBackdrop.y+40, playWin.menuBackdrop.width - 24, 12};
     playWin.progressBar = {playWin.timeBar.x, playWin.timeBar.y, playWin.timeBar.width * playWin.progress, playWin.timeBar.height};
+    playWin.Volumebar = {playWin.songArt.x + artSize + 8, playWin.songArt.y + artSize - 120, 6, 120};    
     // window ends 12px under the menu so the drag area always fits whats inside
     win.height = (playWin.menuBackdrop.y + playWin.menuBackdrop.height + 12) - win.y;
 }
@@ -446,7 +451,7 @@ void updatePlay(Vector2 mouse, const trackInfo& track ){
     if(CheckCollisionPointRec(mouse, playWin.songArt) &&IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
         openLink(currenttrack.shareURL);
     }
-
+    playWin.volumehover = hoverstepps(playWin.volumehover,playWin.volumedragging || CheckCollisionPointRec(mouse, growRect(playWin.Volumebar,6)));
     //artist album text measured so hitboxes matches the #text bro
     Vector2 artistSize = MeasureTextEx(userfont, currenttrack.artist.c_str(), 15,.5f);
     Vector2 albumSize = MeasureTextEx(userfont, TextFormat("%s : %s", currenttrack.album.c_str(),currenttrack.name.c_str()),15,.5f);
@@ -506,7 +511,12 @@ void drawPlay(const trackInfo& track){
         DrawRectangleRec(playWin.songArt, Fade(BLACK, 0.2f * playWin.arthover));
         DrawRectangleLinesEx(growRect(playWin.songArt,2),0.2f, Fade(textColor, playWin.arthover));
     }
-    
+    //vol fills up from bottom
+    Rectangle vb = playWin.Volumebar;
+    float level = vb.height* playWin.volume;
+    DrawRectangleRounded(vb, 1.0f, 8, WHITE);
+    DrawRectangleRounded({vb.x, vb.y+ vb.height - level, vb.width,level}, 1.0f, 8, textColor);
+    DrawCircleV({vb.x + vb.width/2, vb.y + vb.height - level}, 5.0f + 2.0f * playWin.volumehover, textColor);
     //TIMEBar thickness (2px up, 2px down)
     float(grow) =2.0f * playWin.timebarhover;
     Rectangle tb = {playWin.timeBar.x, playWin.timeBar.y - grow, playWin.timeBar.width, playWin.timeBar.height + grow * 2};
@@ -586,7 +596,7 @@ inline void dragObjects(Vector2& mouse){
             activeDragBox = &sbar.bounds;
             activeDragOffset = &sbar.dragOffset;
         }
-        else if (CheckCollisionPointRec(mouse,playWin.bounds) && !CheckCollisionPointRec(mouse,playWin.timebarhit)){
+        else if (CheckCollisionPointRec(mouse,playWin.bounds) && !CheckCollisionPointRec(mouse,playWin.timebarhit) && !CheckCollisionPointRec(mouse,growRect(playWin.Volumebar,6))){
             activeDragBox = &playWin.bounds;
             activeDragOffset = &playWin.dragOffset;
         }

@@ -36,6 +36,7 @@ std::future<std::vector<trackInfo>> searchTask;
 bool searchrunning = false;
 std::future<void> playTask;
 bool playRunning = false;
+bool volumechanged = false;
 std::future<SpotifyToken> refreshTask;
 bool refreshRunning = false;
 std::string playingUri; // song we told spotify 2 play
@@ -172,7 +173,7 @@ int main(){
     initSearch();
     std::unique_ptr<SpotifyAPI> spotify;
     SpotifyAuth auth ("23bea16e2a8e479fb35233486ce6d8d4"); // clientid
-    SpotifyToken token = auth.authenticate();
+    SpotifyToken token{};
     std::chrono::system_clock::time_point refreshAt;
     try{
         token = auth.authenticate();
@@ -330,6 +331,27 @@ int main(){
                     spotify->seekTrack(positionMs,device);
                 });
                 playRunning= true;
+            }
+            //vol slide
+            if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)&& CheckCollisionPointRec(mouseimg, growRect(playWin.Volumebar,6)) && !CheckCollisionPointRec(mouseimg,sbar.bounds)){
+                playWin.volumedragging = true;
+            }
+            if(playWin.volumedragging){
+                float fromtop = (mouseimg.y - playWin.Volumebar.y)/ playWin.Volumebar.height;
+                playWin.volume = std::clamp(1.0f - fromtop, 0.0f, 1.0f);
+                if(IsMouseButtonReleased(MOUSE_BUTTON_LEFT)){
+                    playWin.volumedragging = false;
+                    volumechanged = true;
+                }
+            }
+            if(volumechanged && !playingUri.empty() && !playRunning){
+                volumechanged = false;
+                int percent = (int)(playWin.volume * 100);
+                std::string device = getDeviceId();
+                playTask = std::async(std::launch::async, [&spotify, percent,device](){
+                    spotify->setVolume(percent,device);
+                });
+                playRunning = true;
             }
             if(playRunning && playTask.wait_for(std::chrono::seconds(0))== std::future_status::ready){
                 playRunning = false;

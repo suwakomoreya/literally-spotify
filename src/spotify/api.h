@@ -26,6 +26,8 @@ class SpotifyAPI{
 
         void seekTrack(int position, const std::string& deviceid);
         void setToken(const SpotifyToken& token);
+        void setVolume(int percent, const std::string& deviceid);
+        
     private:
         std::string accessToken;
         std::mutex tokenlock;

@@ -15,6 +15,9 @@ std::string SpotifyAPI::getToken(){
     std::lock_guard<std::mutex> lock(tokenlock);
     return accessToken;
 }
+void SpotifyAPI::setVolume(int percent, const std::string& deviceid){
+    sendCommand("PUT", "/volume?volume_percent=" + std::to_string(percent) + "&device_id=" + deviceid);
+}
 void SpotifyAPI::getCurrentUser(){
     CURL* curl = curl_easy_init();
 
