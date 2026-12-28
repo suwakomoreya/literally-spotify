@@ -151,6 +151,23 @@ Texture2D makearttexture(const std::vector<unsigned char>& data){
 }
 std::future<std::vector<unsigned char>> arttask;
 bool artloading = false;
+
+// show pixels in the circle
+const char* circleCode = R"(#version 330
+in vec2 fragTexCoord;
+in vec4 fragColor;
+uniform sampler2D texture0;
+uniform vec2 screen;
+uniform vec2 center;
+uniform float radius;
+out vec4 finalColor;
+void main(){
+    float dist = distance(fragTexCoord * screen, center);
+    float inside = 1.0 - smoothstep(radius - 2.0, radius, dist);
+    vec4 color = texture(texture0, fragTexCoord) * fragColor;
+    finalColor = vec4(color.rgb, color.a * inside);
+})";
+
 int main(){
     curl_global_init(CURL_GLOBAL_DEFAULT);
     InitWindow(screenw,screenh,"spotioo");
@@ -194,6 +211,15 @@ int main(){
     }*/
     pullSongData();
     openhiddenwebview(GetWindowHandle(),"http://127.0.0.1:2000/");
+
+    Shader circleshader = LoadShaderFromMemory(0,circleCode);
+    int screenloc = GetShaderLocation(circleshader, "screen");
+    int centerloc = GetShaderLocation(circleshader, "center");
+    int radiusloc = GetShaderLocation(circleshader, "radius");
+    Texture2D nextbg{};
+    Vector2 circlecenter = {0,0};
+    float circleT = 0.0f; // 0 start 1 done
+
     while(!WindowShouldClose()){
         //new login
 
@@ -220,8 +246,13 @@ int main(){
 
                     Texture2D newbg = LoadTextureFromImage(img);
                     if(newbg.id !=0){
-                        UnloadTexture(background);
-                        background = newbg;
+                        if(nextbg.id !=0){ // midanimation drop
+                            UnloadTexture(background);
+                            background = nextbg;
+                        }
+                        nextbg = newbg;
+                        circlecenter = mouseimg; // from where i dropepd it
+                        circleT = 0.0f;
                     }
                     UnloadImage(img);
                 }
@@ -280,6 +311,29 @@ int main(){
             ClearBackground(BLACK);
             DrawTexturePro(background,{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0,static_cast<float>(screenw),static_cast<float>(screenh)},{0,0},0.0f,
             {255,255,255,255});
+
+            //bg draw
+            if(nextbg.id != 0){
+                circleT += std::min(GetFrameTime(), 0.033f)/ 2.0f; // take .8 seconds
+                float t = std::clamp(circleT, 0.0f, 1.0f);
+                float ease = t*t * (3-2*t); // slow fast slow
+                float radius = ease * sqrtf((float)(screenw*screenw*screenh*screenh));
+                Vector2 screenSize = {(float)screenw, (float)screenh};
+
+                SetShaderValue(circleshader, screenloc, &screenSize, SHADER_UNIFORM_VEC2);
+                SetShaderValue(circleshader,centerloc,&circlecenter, SHADER_UNIFORM_VEC2);
+                SetShaderValue(circleshader,radiusloc, &radius, SHADER_UNIFORM_FLOAT);
+                BeginShaderMode(circleshader);
+                    DrawTexture(nextbg,0,0,WHITE);
+                EndShaderMode();
+
+                if(circleT >= 1.0f){ //done, next one is the bg
+                    UnloadTexture(background);
+                    background = nextbg;
+                    nextbg = {};
+                }
+            }
+
             
             if(hasCurrenttrack && !currenttrack.albumImageUrl.empty() && currenttrack.albumImageUrl != loadedarturl && !artloading){
                 loadedarturl = currenttrack.albumImageUrl;
@@ -447,6 +501,10 @@ int main(){
         EndDrawing();
     }    
     UnloadTexture(background);
+    if(nextbg.id!=0){
+        UnloadTexture(nextbg);
+    }
+    UnloadShader(circleshader);
     closehiddenwebview();
     stopPlayerServer();
     return 0;
