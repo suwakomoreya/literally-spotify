@@ -321,7 +321,7 @@ int main(){
             textColor = mixColor(startcolor,targetcolor,colorT);
         }
         //new bg change
-        
+        /*
         if(IsFileDropped()){
             FilePathList files = LoadDroppedFiles();
             if(files.count >0){
@@ -361,8 +361,31 @@ int main(){
             }
             UnloadDroppedFiles(files);
         }
+*/
+        if(IsFileDropped()){
+            FilePathList files = LoadDroppedFiles();
+            if(files.count>0){
+                std::string path = files.paths[0];
+                Color newaccent = textColor;
+                Texture2D newbg = makebg(path, newaccent);
+                if(newbg.id!=0){
+                    if(nextbg.id !=0){ //mid anim drop
+                        UnloadTexture(background);
+                        background = newbg;
+                    }
+                
+                nextbg = newbg;
+                circlecenter = GetMousePosition();
+                circleT = 0.0f;
+                startcolor =textColor;
+                targetcolor = newaccent;
+                colorT = 0.0f;  
 
-
+                settings.background = path;
+                saveSettings();
+            }}
+            UnloadDroppedFiles(files);
+        }
         auto now = std::chrono::system_clock::now();
         if(spotify && !refreshRunning && now > refreshAt){
             std::string oldRefresh = token.refreshToken;
@@ -534,6 +557,8 @@ int main(){
                 if(IsMouseButtonReleased(MOUSE_BUTTON_LEFT)){
                     playWin.volumedragging = false;
                     volumechanged = true;
+                    settings.volume = playWin.volume;
+                    saveSettings();
                 }
             }
             if(volumechanged && !playingUri.empty() && !playRunning){
