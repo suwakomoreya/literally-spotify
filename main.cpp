@@ -146,6 +146,9 @@ Texture2D makearttexture(const std::vector<unsigned char>& data){
     // ImageBlurGaussian(&image,3);
     Texture2D tex = LoadTextureFromImage(image);
     SetTextureFilter(tex, TEXTURE_FILTER_BILINEAR);
+    startcolor = textColor;
+    targetcolor = pickcolor(image);
+    colorT = 0.0f;
     UnloadImage(image);
     return tex;
 }
@@ -170,7 +173,11 @@ Color pickcolor(const Image& image){
     UnloadImageColors(pixels);
     UnloadImage(tiny);
 
-    
+    Color average = {(unsigned char)(r/total), (unsigned char)(g/total), (unsigned char)(b/total),255};
+    Vector3 hsv = ColorToHSV(average);
+    //boost color, leave black n white ocver gray
+    float saturation = hsv.y < 0.1f ? hsv.y : std::clamp(hsv.y * 1.3f, 0.4f, 0.9f);
+    return ColorFromHSV(hsv.x, saturation, 0.55f); // .55 is dark enough to read on the whites
 }
 
 std::future<std::vector<unsigned char>> arttask;
@@ -247,8 +254,12 @@ int main(){
     float circleT = 0.0f; // 0 start 1 done
 
     while(!WindowShouldClose()){
-        //new login
-
+        // color text fade
+        if(colorT < 1.0f){
+            colorT *= GetFrameTime() / 0.8f; // .6 sec
+            textColor = mixColor(startcolor,targetcolor,colorT);
+        }
+        //new bg change
         if(IsFileDropped()){
             FilePathList files = LoadDroppedFiles();
             if(files.count >0){
@@ -389,6 +400,7 @@ int main(){
                 Texture2D newart = makearttexture(arttask.get());
                 if(newart.id !=0){
                     if(playWin.songArtT.id !=0) {
+                        
                         UnloadTexture(playWin.songArtT);
                     }
                         playWin.songArtT = newart;
