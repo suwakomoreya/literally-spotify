@@ -37,7 +37,7 @@ inline Color mixColor(Color a, Color b, float t){
     return {
         (unsigned char)(a.r + (b.r - a.r)*t),
         (unsigned char)(a.g + (b.g - a.g) * t),
-        (unsigned char)(a.b + (b.a - a.b) * t),
+        (unsigned char)(a.b + (b.b - a.b) * t),
         (unsigned char)(a.a +(b.a - a.a)*t)
     };
 
@@ -97,7 +97,7 @@ struct playWindow{
     float windowhover = 0.0f;
     Rectangle Volumebar;
     float volume = 0.5;
-    bool volumedragging = true;
+    bool volumedragging = false;
     float volumehover = 0.0f;
 
 };
@@ -448,9 +448,19 @@ void updatePlay(Vector2 mouse, const trackInfo& track ){
 
     //album art
     playWin.arthover = hoverstepps(playWin.arthover, CheckCollisionPointRec(mouse, playWin.songArt));
-    if(CheckCollisionPointRec(mouse, playWin.songArt) &&IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+
+    static Vector2 pressedat = {0,0};
+    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+        pressedat = mouse;
+    }
+    bool barelymoved = fabsf(mouse.x - pressedat.x) < 4 && fabsf(mouse.y - pressedat.y) <4;
+    if(IsMouseButtonReleased(MOUSE_BUTTON_LEFT) && barelymoved && CheckCollisionPointRec(mouse, playWin.songArt) && !CheckCollisionPointRec(mouse,sbar.bounds)){
         openLink(currenttrack.shareURL);
     }
+    /*
+    if(CheckCollisionPointRec(mouse, playWin.songArt) &&IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+        openLink(currenttrack.shareURL);
+    }*/
     playWin.volumehover = hoverstepps(playWin.volumehover,playWin.volumedragging || CheckCollisionPointRec(mouse, growRect(playWin.Volumebar,6)));
     //artist album text measured so hitboxes matches the #text bro
     Vector2 artistSize = MeasureTextEx(userfont, currenttrack.artist.c_str(), 15,.5f);
@@ -539,7 +549,7 @@ void drawPlay(const trackInfo& track){
 
     }
     if(playWin.albumhover > 0.01f){
-        Rectangle r = playWin.artistext;
+        Rectangle r = playWin.albumtext;    
         DrawLineEx({r.x, r.y + r.height}, {r.x + r.width * playWin.albumhover, r.y + r.height}, 1.5f, textColor);
     }
 

@@ -27,7 +27,7 @@ void SpotifyAPI::getCurrentUser(){
     
     std::string response;
     struct curl_slist* headers = nullptr;
-    headers = curl_slist_append(headers, ("Authorization: Bearer "+accessToken).c_str()); 
+    headers = curl_slist_append(headers, ("Authorization: Bearer "+getToken()).c_str()); 
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
     curl_easy_setopt(curl,CURLOPT_URL,"https://api.spotify.com/v1/me");
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, +[](char* ptr, size_t size, size_t nmemb, void* userdata){
@@ -62,7 +62,7 @@ void SpotifyAPI::sendCommand(const std::string& method, const std::string& path)
     }
     std::string url = "https://api.spotify.com/v1/me/player" + path;
     struct curl_slist* headers = nullptr;
-    headers = curl_slist_append(headers, ("Authorization: Bearer " + accessToken).c_str());
+    headers = curl_slist_append(headers, ("Authorization: Bearer " + getToken()).c_str());
     std::string Response;
     curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
     curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, method.c_str());
@@ -99,7 +99,7 @@ std::vector<SpotifyTrack> SpotifyAPI::searchTracks(const std::string& query){
     std::string urlQuery = encodedQuery;
     curl_free(encodedQuery);
     // headers
-    std::string authHeader = "Authorization: Bearer " + accessToken;
+    std::string authHeader = "Authorization: Bearer " + getToken();
     struct curl_slist* headers = nullptr;
     headers = curl_slist_append(headers, authHeader.c_str());
 
@@ -179,7 +179,7 @@ void SpotifyAPI::playTrack(const std::vector<std::string>& uris,const std::strin
     std::string bodyText = body.dump();
 
     struct curl_slist* headers = nullptr;
-    headers = curl_slist_append(headers, ("Authorization: Bearer " + accessToken).c_str());
+    headers = curl_slist_append(headers, ("Authorization: Bearer " + getToken()).c_str());
     headers = curl_slist_append(headers, "Content-Type: application/json");
 
     std::string response;
