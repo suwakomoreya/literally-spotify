@@ -314,10 +314,10 @@ int main(){
 
             //bg draw
             if(nextbg.id != 0){
-                circleT += std::min(GetFrameTime(), 0.033f)/ 2.0f; // take .8 seconds
+                circleT += std::min(GetFrameTime(), 0.033f)/ 0.8f; // take .8 seconds
                 float t = std::clamp(circleT, 0.0f, 1.0f);
                 float ease = t*t * (3-2*t); // slow fast slow
-                float radius = ease * sqrtf((float)(screenw*screenw*screenh*screenh));
+                float radius = ease * sqrtf((float)(screenw*screenw+screenh*screenh));
                 Vector2 screenSize = {(float)screenw, (float)screenh};
 
                 SetShaderValue(circleshader, screenloc, &screenSize, SHADER_UNIFORM_VEC2);

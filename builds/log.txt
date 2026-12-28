@@ -6,3 +6,8 @@ its kind of weird but i want to make it so maybe you can connect an api key or s
 you can go ahead and insert ur api key and tell your ai to get a song based on something then it'll autoplay something. kinndaa weird but eh if i really dont have enough time done ill go for it
 
 i added a volume bar, shoudl i start working on the bottom tab thingy?? maybe..
+im currently working o nbackground cahnges, i actually had claude get the idea for me 
+although im coding it mywself, the tranistions are definently harder and i need claude to give me the math behind it..
+its a lot more difficult to do the math stuff ofcourse but ig ues it does take a bit more time
+
+urrgh i still have so much more coding to do that its pissing me off actually
