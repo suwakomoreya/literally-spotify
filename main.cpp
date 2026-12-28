@@ -195,8 +195,9 @@ int main(){
         if(state.uri !=reporteduri){
             reporteduri =state.uri;
             int i = queueIndex(reporteduri);
-            if(i>=0 && reporteduri!= playingUri && !playRunning);
-            setCurrentTrack(playqueue[i]);
+            if(i>=0 && reporteduri!= playingUri && !playRunning){
+                setCurrentTrack(playqueue[i]);
+            }
         }
         if(!sbar.results.empty()){
             updatePlay(mouseimg,sbar.results[0]);
@@ -261,6 +262,7 @@ int main(){
             if(spotify && hasCurrenttrack && currenttrack.uri != playingUri && !playRunning){
                 std::string device = getDeviceId();
                 if(!device.empty()){
+                    playingUri = currenttrack.uri;
                     std::vector<std::string> uris; //song + everything after
                     for(int i= queueIndex(playingUri); i>= 0 && i < (int)playqueue.size();i++){
                         uris.push_back(playqueue[i].uri);
@@ -268,6 +270,7 @@ int main(){
                     playTask = std::async(std::launch::async, [&spotify, uris, device](){
                         spotify->playTrack(uris,device);
                     });
+                    playRunning=true;
                 }
             }
             //pauseplay
@@ -281,10 +284,9 @@ int main(){
                     }
                     else{
                         spotify-> resumeTrack(device);
-                    }
-                    playRunning=true;
-                    
+                    }  
                 });
+                playRunning=true;
             }
             bool overbar = CheckCollisionPointRec(mouseimg, playWin.timebarhit) && !CheckCollisionPointRec(mouseimg, sbar.bounds);
             if(overbar && IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && state.duration>0 && !playRunning){
