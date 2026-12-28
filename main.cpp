@@ -24,6 +24,7 @@
 #include <future>
 #include <chrono>
 #include <optional>
+#include <fstream>
 size_t writeImageData(char* ptr, size_t size, size_t nmemb, void* userdata){
     size_t totalsize = size*nmemb;
     std::vector<unsigned char>* imageData = static_cast<std::vector<unsigned char>*>(userdata);
@@ -193,6 +194,37 @@ void main(){
     vec4 color = texture(texture0, fragTexCoord) * fragColor;
     finalColor = vec4(color.rgb, color.a * inside);
 })";
+
+struct Settings{
+    std::string background = "assets/wallpaper.png";
+    float volume = 0.5f;
+};
+Settings settings;
+void saveSettings(){
+    nlohmann::json data;
+    data["background"] = settings.background;
+    data["volume"] = settings.volume;
+    std::ofstream file("settings.json");
+    file << data.dump(4);
+
+}
+void loadSettings(){
+    std::ifstream file("settings.json");
+    if(!file){
+        return; // first time or doesnt exist
+    }
+    auto data = nlohmann::json::parse(file, nullptr, false);
+    if(!data.is_object()) return; //broken file
+    settings.background = data.value("background", settings.background);
+    settings.volume = std::clamp(data.value("volume", settings.volume), 0.0f, 1.0f);
+
+    
+}
+Texture2D makebg(const std::string& path, Color& accent){
+    //
+}
+
+
 
 int main(){
     curl_global_init(CURL_GLOBAL_DEFAULT);
