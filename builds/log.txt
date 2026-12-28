@@ -1,0 +1,6 @@
+quick log so i know where to go.
+i currently need to do 4 hours, 
+and im on one hour where im planning on doing the skips and buttons and stuff.
+i think the buttons will be easy but i need something that will take more time so im planning o nhaving.... ai play music for you? 
+its kind of weird but i want to make it so maybe you can connect an api key or something and then when that happens on the litlte bottom bump 
+you can go ahead and insert ur api key and tell your ai to get a song based on something then it'll autoplay something. kinndaa weird but eh if i really dont have enough time done ill go for it

@@ -132,6 +132,24 @@ searchBar sbar;
 SpotifyTrack currenttrack;
 bool hasCurrenttrack = false;
 bool isPlaying = true;
+std::vector<trackInfo> playqueue;
+void setCurrentTrack(const trackInfo& song){
+    currenttrack.name = song.Trackname;
+    currenttrack.id = song.trackId;
+    currenttrack.artist = song.Artist;
+    currenttrack.album = song.Album;
+    currenttrack.uri = song.uri;
+    currenttrack.shareURL = song.shareurl;
+    currenttrack.albumImageUrl = song.albumimageurl;
+    hasCurrenttrack = true;
+}
+// song in q, -1 if it isnt
+int queueIndex(const std::string& uri){
+    for(int i = 0; i < (int)playqueue.size(); i++){
+        if(playqueue[i].uri == uri) return i;
+    }
+    return -1;
+}
 std::string trackIdv = "0";
 inline void dragObjects(Rectangle& box, bool& dragging, Vector2& offset, Vector2& mouse);
 // Texture2D downloadalbumart(const std::string& url);
@@ -280,15 +298,8 @@ void updateSearch(Vector2 mouse){
         if(CheckCollisionPointRec(mouse,sbar.resultsArea)){
             for(auto& song: sbar.results){
                 if(CheckCollisionPointRec(mouse,song.bounds)){
-                    currenttrack.name = song.Trackname;
-                    currenttrack.id = song.trackId; // switch w spotify api
-                    currenttrack.artist = song.Artist;
-                    currenttrack.album = song.Album;
-                    currenttrack.id = song.trackId;
-                    currenttrack.uri = song.uri;
-                    currenttrack.shareURL = song.shareurl;
-                    currenttrack.albumImageUrl = song.albumimageurl;
-                    hasCurrenttrack = true;
+                    setCurrentTrack(song);
+                    playqueue = sbar.results;
                     TraceLog(LOG_INFO, "track swap");
                     
                     break;
@@ -419,9 +430,9 @@ void updatePlay(Vector2 mouse, const trackInfo& track ){
     track.Trackname;// = "Seasons"; */
     float bx = playWin.timeBar.x + playWin.timeBar.width * 0.75f;
     float by = playWin.timeBar.y - 20;
-    playWin.btnCenters[0] = {bx,by};
-    playWin.btnCenters[1] = {bx- 26 -5, by};
-    playWin.btnCenters[2] = {bx- 54- 10, by};
+    playWin.btnCenters[0] = {bx-64,by}; // back
+    playWin.btnCenters[1] = {bx-32, by}; //playpause
+    playWin.btnCenters[2] = {bx,by}; //skip
     for(int i =0; i <3;i++){
         bool over = CheckCollisionPointCircle(mouse, playWin.btnCenters[i], 13.0f);
         playWin.btnHover[i] = hoverstepps(playWin.btnHover[i],over);
@@ -525,17 +536,25 @@ void drawPlay(const trackInfo& track){
     // 0 = goback, 1 = play, 2= skip
     for(int i=0;i<3;i++){
         float h= playWin.btnHover[i];
-        DrawCircleV(playWin.btnCenters[i], 13.0f + 2.0f*h, mixColor(WHITE, textColor,h));
-        if(i==1){
-            Vector2 c= playWin.btnCenters[1];
-            Color icon = mixColor(textColor, WHITE, h);
-            if(isPlaying){ //pause?
+        Vector2 c = playWin.btnCenters[i];
+        Color icon = mixColor(textColor, WHITE,h);
+        DrawCircleV(c, 13.0f + 2.0f*h, mixColor(WHITE,textColor,h));
+        if(i==0){//back: line, then traingle pointing left
+            DrawRectangleRec({c.x-6, c.y-6,2,12},icon);
+            DrawTriangle({c.x+5, c.y-6},{c.x-4, c.y},{c.x+5, c.y+6},icon);    
+        }
+        else if(i==1){ 
+            if(isPlaying){ // two bars, playing
                 DrawRectangleRec({c.x - 5, c.y- 6,3,12},icon);
                 DrawRectangleRec({c.x+2,c.y-6,3,12},icon);
             }
-            else{ //play?
+            else{ //play, triangle
                 DrawTriangle({c.x-4, c.y-6},{c.x-4,c.y+6}, {c.x+6,c.y}, icon);
             }
+        }
+        else{// skip, triangle points right then a line
+            DrawTriangle({c.x-4,c.y-6},{c.x-4,c.y+6},{c.x+6,c.y},icon);
+            DrawRectangleRec({c.x+4, c.y-6,2,12},icon);
         }
     }
 }
@@ -567,7 +586,7 @@ inline void dragObjects(Vector2& mouse){
             activeDragBox = &sbar.bounds;
             activeDragOffset = &sbar.dragOffset;
         }
-        else if (CheckCollisionPointRec(mouse,playWin.bounds)){
+        else if (CheckCollisionPointRec(mouse,playWin.bounds) && !CheckCollisionPointRec(mouse,playWin.timebarhit)){
             activeDragBox = &playWin.bounds;
             activeDragOffset = &playWin.dragOffset;
         }

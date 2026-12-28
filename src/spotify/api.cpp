@@ -156,7 +156,7 @@ std::vector<SpotifyTrack> SpotifyAPI::searchTracks(const std::string& query){
     return tracks;
 }
 
-void SpotifyAPI::playTrack(const std::string& uri, const std::string& deviceid){
+void SpotifyAPI::playTrack(const std::vector<std::string>& uris,const std::string& deviceid){
     CURL* curl = curl_easy_init();
     if(!curl){
         throw std::runtime_error("failed to init curl");
@@ -164,7 +164,7 @@ void SpotifyAPI::playTrack(const std::string& uri, const std::string& deviceid){
     std::string url = "https://api.spotify.com/v1/me/player/play?device_id=" + deviceid;
     // {"uris":["spotify:track..."]}
     json body;
-    body["uris"] = json::array({uri});
+    body["uris"] = uris;
     std::string bodyText = body.dump();
 
     struct curl_slist* headers = nullptr;
@@ -204,4 +204,7 @@ void SpotifyAPI::skipTrack(const std::string& deviceid){
 }
 void SpotifyAPI::backTrack(const std::string& deviceid){
     sendCommand("POST", "/previous?device_id="+deviceid);
+}
+void SpotifyAPI::seekTrack(int positionMs, const std::string& deviceid){
+    sendCommand("PUT", "/seek?position_ms=" + std::to_string(positionMs) + "&device_id=" + deviceid);
 }

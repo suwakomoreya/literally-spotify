@@ -238,16 +238,28 @@ int main(){
                     
                 }
             }
+            //skip n back
+            if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)&& !CheckCollisionPointRec(mouseimg, sbar.bounds)){
+                int index = queueIndex(currenttrack.uri);
+                bool overback = CheckCollisionPointCircle(mouseimg, playWin.btnCenters[0], 13.0f);
+                bool overskip = CheckCollisionPointCircle(mouseimg, playWin.btnCenters[2], 13.0f);
+                if(overback && index>0){
+                    setCurrentTrack(playqueue[index-1]);
+                }
+                if(overskip&& index>= 0 && index + 1 < (int)playqueue.size()){
+                    setCurrentTrack(playqueue[index+1]);
+                }
+            }
             if(spotify && hasCurrenttrack && currenttrack.uri != playingUri && !playRunning){
                 std::string device = getDeviceId();
                 if(!device.empty()){
-                    playingUri = currenttrack.uri;
-                    std::string uri = playingUri;
-                    playTask = std::async(std::launch::async, [&spotify,uri, device](){
-                        spotify->playTrack(uri,device);
+                    std::vector<std::string> uris; //song + everything after
+                    for(int i= queueIndex(playingUri); i>= 0 && i < (int)playqueue.size();i++){
+                        uris.push_back(playqueue[i].uri);
+                    }
+                    playTask = std::async(std::launch::async, [&spotify, uris, device](){
+                        spotify->playTrack(uris,device);
                     });
-                    playRunning= true;
-                    
                 }
             }
             //pauseplay
@@ -265,6 +277,17 @@ int main(){
                     playRunning=true;
                     
                 });
+            }
+            bool overbar = CheckCollisionPointRec(mouseimg, playWin.timebarhit) && !CheckCollisionPointRec(mouseimg, sbar.bounds);
+            if(overbar && IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && state.duration>0 && !playRunning){
+                float percent = (mouseimg.x - playWin.timeBar.x) / playWin.timeBar.width;
+                percent = std::clamp(percent, 0.0f, 1.0f);
+                int positionMs = (int)(percent * state.duration);
+                std::string device = getDeviceId();
+                playTask = std::async(std::launch::async, [&spotify, positionMs, device](){
+                    spotify->seekTrack(positionMs,device);
+                });
+                playRunning= true;
             }
             if(playRunning && playTask.wait_for(std::chrono::seconds(0))== std::future_status::ready){
                 playRunning = false;

@@ -18,12 +18,14 @@ class SpotifyAPI{
         void getCurrentUser(); // grab authenticated users data
         std::vector<SpotifyTrack> searchTracks(const std::string& query);
         void sendCommand(const std::string& method, const std::string& path);
-        void playTrack(const std::string& uri, const std::string& deviceid);
+        void playTrack(const std::vector<std::string>& uris, const std::string& deviceid);
         void pauseTrack(const std::string& deviceid);
         void backTrack(const std::string& deviceid);
         void skipTrack(const std::string& deviceid);
         void resumeTrack( const std::string& deviceid);
-        
+
+        void seekTrack(int position, const std::string& deviceid);
+
     private:
         std::string accessToken;
 };
