@@ -1,77 +1,55 @@
 # literally-not-spotify
-spotify clone (using raylibs cause i HATE qt).
+spotify wrapper (hate qt)
 ---
-Music player (not done yet)
+Music player 
 Uses spotifys web sdk + api to play tracks using the users account
 Modular little tabs (move your ui around and have fun with it)
 ---
 ## Features:
 ### - Modular and draggable windows
-### - Color theme editor
-### - Changeable background
+### - Automatic accent change (based on your background)
+### - Changeable background (Drag and drop)
+### - Volume and background saves
 ---
 ##Libraries used:
 ### Raylibs 
-### Libcurl (willuse)
+### Libcurl 
 ### Openssl 
-### Webview 2
+### WKWebview
+### Nlohmann/json
+### cpp-httplib
 ---
 How it works, (or will work):
 Raylibs acts as a frontend while it fetches user data and controls the tracks through the spotify api. It's basically your controller
 Openssl helps with the oauth sha256 authentication using pcke that spotify uses so users can connect their account.
 Libcurl pulls data from the spotify api and is parsed through nlohmann json. Raylibs will display this data
 Webview2 acts as a messenger between Spotify's web sdk because audio can't be acquired from the api
+
+How it works:
+Raylibs acts as a frontend for the application, connecting with libcurl as a remote to send requests towards spotify's api
+Spotify doesnt give you the actual audio so using wkwebview, a 1px webpage is hidden in the corner that runs spotifys webplayback sdk. A local server on 127.0.0.1/2000 handles communication
+Logins are oauth with pcke
+
+For the background, drag and drop a file from your finder. Png should work
 ---
-## How to build
-heads up, you need your own spotify client id or logging in aint gonna work.
-1. make an app on the spotify developer dashboard
-2. set the redirect uri to `http://127.0.0.1:8888/callback` (has to be exactly that)
-3. put your client id in `main.cpp` where it says `//clientid`
+### How2build
+Macos needed (but you can technically port it to windows with webview2)
 
-u only need the id, DONT put ur client secret anywhere (pkce doesnt need it)
+(heads up) You need your own spotify client id for logins (https://developer.spotify.com/dashboard)
+(Spotify dashboard)
+Set redirect URI to https://127.0.0.1:2000/callback
+Put your clientid in main.cpp (// clientid)
 
-then grab the code
-```
+1. xcode-select --install
+    brew install cmake openssl@4
+
+2. Build raylibs with jpg support (jpg is turned off for some reason??)
+git clone --depth 1 --branch 6.2 https://github.com/raysan5/raylib
+cd raylib
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_EXAMPLES=OFF -DCMAKE_C_FLAGS="-DSUPPORT_FILEFORMAT_JPG=1" -DCMAKE_INSTALL_PREFIX="$HOME/raylib-jpg"
+cmake --build build
+cmake --install build
+3. Build and run
 git clone https://github.com/suwakomoreya/literally-spotify.git
 cd literally-spotify
-```
-nlohmann json is already in `include/` so dont worry about that one. webview2 isnt hooked up yet so u dont need it rn.
-
----
-### Windows (msys2)
-havent tested this one with all the new spotify stuff so it might yell at u
-
-open the UCRT64 terminal
-```
-pacman -Syu
-pacman -S --needed mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-raylib mingw-w64-ucrt-x86_64-curl mingw-w64-ucrt-x86_64-openssl git
-```
-then build it
-```
-g++ -std=c++17 -Iinclude main.cpp src/spotify/auth.cpp src/spotify/api.cpp -o main.exe \
--DWIN32_LEAN_AND_MEAN -DNOGDI -DNOUSER -D_WIN32_WINNT=0x0A00 \
--lraylib -lcurl -lssl -lcrypto -lws2_32 -lcrypt32 -lopengl32 -lgdi32 -lwinmm
-./main.exe
-```
-(the -D stuff is cause windows.h and raylib fight over function names. library conflicts my beloved)
-
----
-### macOS
-u need the command line tools (`xcode-select --install`), raylib and openssl. i got openssl from macports (`sudo port install openssl3`) and raylib sits in `/usr/local/lib`. curl already comes with ur mac.
-```
-clang++ -std=c++17 \
--Iinclude -I/usr/local/include -I/opt/local/include \
-main.cpp src/spotify/auth.cpp src/spotify/api.cpp \
--o spotioo \
--L/usr/local/lib -L/opt/local/lib \
--lraylib -lcurl -lssl -lcrypto -lz \
--framework Cocoa -framework OpenGL -framework IOKit -framework CoreVideo \
--framework CoreFoundation -framework Security -framework CFNetwork -framework QuartzCore
-./spotioo
-```
-if u use homebrew just swap the `/opt/local` paths for wherever brew put openssl (`brew --prefix openssl@3`)
-
-run it from the project folder or it wont find `assets/` and everything looks broken.
-
-## Making a shareable release
-`build_release.ps1` is outdated rn. it only compiles `main.cpp` without curl n openssl so it wont work with the current code. gotta fix that later.
+./build.sh run

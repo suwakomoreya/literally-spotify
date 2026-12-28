@@ -76,6 +76,8 @@ struct playWindow{
     Rectangle timeBar;
     Rectangle progressBar;
     float progress = .7f;
+    float position =0; //ms
+    float duration =0;
 
     //saarch results
     Rectangle viewarea;
@@ -486,6 +488,11 @@ void updatePlay(Vector2 mouse, const trackInfo& track ){
     //artist song will be with the spoti api
     (void)track;
 }
+std::string formattime(float ms){
+    int seconds = (int)(ms/1000);
+    return TextFormat("%d:%02d",seconds/60,seconds%60);
+
+}
 void drawPlay(const trackInfo& track){
     DrawRectangleRec(playWin.bounds,playWin.windowbg);
     // givin it dat glow
@@ -566,6 +573,11 @@ void drawPlay(const trackInfo& track){
     }
 
     // 0 = goback, 1 = play, 2= skip
+    std::string total = formattime(playWin.duration);
+    float totalwidth = MeasureTextEx(userfont, total.c_str(),12, .5f).x;
+    float timey = playWin.timeBar.y + playWin.timeBar.height +2;
+    DrawTextEx(userfont, formattime(playWin.position).c_str(), {playWin.timeBar.x, timey}, 12, .5f, textColor);
+    DrawTextEx(userfont, total.c_str(), {playWin.timeBar.x + playWin.timeBar.width - totalwidth, timey},12, .5f, textColor);
     for(int i=0;i<3;i++){
         float h= playWin.btnHover[i];
         Vector2 c = playWin.btnCenters[i];
@@ -684,7 +696,7 @@ inline void dragObjects(Vector2& mouse){
         else if(CheckCollisionPointRec(mouse,queuewin.bounds) && !CheckCollisionPointRec(mouse, playWin.bounds)){
             activeDragBox = &queuewin.bounds;
             activeDragOffset = &queuewin.dragoffset;
-            
+
         }
         if(activeDragBox!= nullptr){
             inertiaBox = activeDragBox;

@@ -208,6 +208,7 @@ void saveSettings(){
     file << data.dump(4);
 
 }
+
 void loadSettings(){
     std::ifstream file("settings.json");
     if(!file){
@@ -217,7 +218,6 @@ void loadSettings(){
     if(!data.is_object()) return; //broken file
     settings.background = data.value("background", settings.background);
     settings.volume = std::clamp(data.value("volume", settings.volume), 0.0f, 1.0f);
-
     
 }
 Texture2D makebg(const std::string& path, Color& accent){
@@ -299,10 +299,7 @@ int main(){
     catch(const std::exception& e){
         std::cerr << "spotify initialization fail: " << e.what() << std::endl;
     }
-    /* hardcoded  results
-    for (int i =0; i<30;i++){
-        sbar.results.push_back({"Seasons","Wave to Earth", "0.02 Summer Flows", 4});
-    }*/
+    
     pullSongData();
     openhiddenwebview(GetWindowHandle(),"http://127.0.0.1:2000/");
 
@@ -414,6 +411,8 @@ int main(){
         playerstate state = getplayerstate();
         isPlaying = !state.paused;
         playWin.progress = state.duration> 0 ? state.position / state.duration : 0.0f;
+        playWin.position = state.position;
+        playWin.duration = state.duration;
         //spotify moved to another song byitself
         if(state.uri !=reporteduri){
             reporteduri =state.uri;
