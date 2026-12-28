@@ -154,6 +154,18 @@ int queueIndex(const std::string& uri){
     }
     return -1;
 }
+
+struct queuewindow{
+    Rectangle bounds = {900,140,300,400};
+    Vector2 dragoffset;
+    float scroll =0;
+    float rowhover[7] = {}; //tracks
+};
+queuewindow queuewin;
+const int queuerows=7;
+const float queuerowheight = 44.0f;
+
+
 std::string trackIdv = "0";
 inline void dragObjects(Rectangle& box, bool& dragging, Vector2& offset, Vector2& mouse);
 // Texture2D downloadalbumart(const std::string& url);
@@ -578,8 +590,67 @@ void drawPlay(const trackInfo& track){
         }
     }
 }
+//row on scren
+Rectangle queuerowrect(int row){
+    Rectangle b = queuewin.bounds;
+    return {b.x + 10, b.y + 50 + row * queuerowheight, b.width - 20, queuerowheight- 4};
 
-// IF the mouse is actually on something clickable cause it hasnt been distinguishable from here lately ()
+}
+void updateQueue(Vector2 mouse){
+    int first = queueIndex(currenttrack.uri)+1; //song after
+    int total = (int)playqueue.size()-first;
+    //windwows are gonna be on top,ignore mouse if covere
+    bool over = CheckCollisionPointRec(mouse, queuewin.bounds) && !CheckCollisionPointRec(mouse, sbar.bounds) &&
+    !CheckCollisionPointRec(mouse, playWin.bounds);
+
+    if(over){
+        queuewin.scroll -= GetMouseWheelMove();
+    }
+    queuewin.scroll = std::clamp(queuewin.scroll, 0.0f, (float)std::max(0,total - queuerows));
+    static Vector2 pressedAT = {0,0};
+    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+        pressedAT = mouse;
+    }
+    bool barelymoved = fabsf(mouse.x - pressedAT.x) < 4 && fabsf(mouse.y - pressedAT.y) < 4; //copied from other barlymove
+    int clicked = -1;
+    for(int row=0; row< queuerows; row++){
+        int song = first + (int)queuewin.scroll + row;
+        bool overrow = over && song < (int)playqueue.size()&& CheckCollisionPointRec(mouse, queuerowrect(row));
+        queuewin.rowhover[row] = hoverstepps(queuewin.rowhover[row], overrow);
+        if(overrow && barelymoved && IsMouseButtonReleased(MOUSE_BUTTON_LEFT)){
+            clicked = song;
+        }
+        if(clicked >= 0){
+            setCurrentTrack(playqueue[clicked]);
+            queuewin.scroll =0;
+        }
+    }
+}
+void DrawQueue(){
+    Rectangle b = queuewin.bounds;
+    DrawRectangleRounded(b, 0.06f, 16, {255,255,255,125});
+    DrawTextEx(userfont,"up next", {b.x + 16, b.y + 14}, 22, .5f, textColor);
+    int first = queueIndex(currenttrack.uri)+1;
+    if(first>= (int)playqueue.size()){
+        DrawTextEx(userfont, "nothing yet (choose a song)", {b.x  + 16, b.y + 56}, 16, .5f, textColor);
+        return;
+    }
+    for(int i=0; i < queuerows;i++){ //rows
+        int song = first + (int)queuewin.scroll + i;
+        if(song>=(int)playqueue.size()){
+            break;
+        }
+        Rectangle r = queuerowrect(i);
+        float h = queuewin.rowhover[i];
+        DrawRectangleRounded(r, 0.3f, 8, Fade(WHITE, 0.4f * 0.4f * h));
+        //scissor mode cut logn name at the edge of rows
+        BeginScissorMode((int)r.x, (int)r.y, (int)r.width-8, (int)r.height);
+        DrawTextEx(userfont, playqueue[song].Trackname.c_str(), {r.x+ 10 + 5* h, r.y + 4}, 17, 0.5f, textColor);
+        DrawTextEx(userfont, playqueue[song].Artist.c_str(), {r.x + 10 +5 * h, r.y +22}, 13,.5f, textColor);
+        EndScissorMode();
+    }
+}
+
 /*
 bool mouseovercontol(Vector2 mouse){
     if(CheckCollisionPointRec(mouse, sbar.searchbar)){
@@ -609,6 +680,11 @@ inline void dragObjects(Vector2& mouse){
         else if (CheckCollisionPointRec(mouse,playWin.bounds) && !CheckCollisionPointRec(mouse,playWin.timebarhit) && !CheckCollisionPointRec(mouse,growRect(playWin.Volumebar,6))){
             activeDragBox = &playWin.bounds;
             activeDragOffset = &playWin.dragOffset;
+        }
+        else if(CheckCollisionPointRec(mouse,queuewin.bounds) && !CheckCollisionPointRec(mouse, playWin.bounds)){
+            activeDragBox = &queuewin.bounds;
+            activeDragOffset = &queuewin.dragoffset;
+            
         }
         if(activeDragBox!= nullptr){
             inertiaBox = activeDragBox;

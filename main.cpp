@@ -427,6 +427,7 @@ int main(){
             updatePlay(mouseimg,sbar.results[0]);
         }
         updateSearch(mouseimg);
+        updateQueue(mouseimg);
         // has to stay AFTER both updates. the insides of each window end up 1 frame behind the frame when u drag = the jiggle
         dragObjects(mouseimg);
         
@@ -605,6 +606,7 @@ int main(){
                 searchrunning= false;
             }
             
+            DrawQueue();
             if(!sbar.results.empty()){
                 drawPlay(sbar.results[0]);
             }
