@@ -149,6 +149,30 @@ Texture2D makearttexture(const std::vector<unsigned char>& data){
     UnloadImage(image);
     return tex;
 }
+Color startcolor = textColor; // color to fadefrom;
+Color targetcolor = textColor; // fade to
+float colorT = 1.0f;
+
+Color pickcolor(const Image& image){
+    Image tiny = ImageCopy(image);
+    ImageResize(&tiny,32 ,32); // 1024 pixel
+    Color* pixels = LoadImageColors(tiny);
+
+    float r = 0, g= 0, b=0, total =0;
+    for(int i=0;i<32*32; i++){
+        Vector3 hsv =ColorToHSV(pixels[i]);
+        float weight =hsv.y * hsv.z + 0.01f; // brighter/colorful r gonna "weigh" more
+        r += pixels[i].r * weight;
+        g += pixels[i].g * weight;
+        b += pixels[i].b * weight;
+        total += weight;
+    }
+    UnloadImageColors(pixels);
+    UnloadImage(tiny);
+
+    
+}
+
 std::future<std::vector<unsigned char>> arttask;
 bool artloading = false;
 
