@@ -1,7 +1,7 @@
 # literally-not-spotify
 spotify wrapper (hate qt)
 ---
-### Run the application from the
+### Run the application from the [releases page](https://github.com/suwakomoreya/literally-spotify/releases)
 Music player 
 Uses spotifys web sdk + api to play tracks using the users account
 Modular little tabs (move your ui around and have fun with it)
