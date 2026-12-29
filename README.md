@@ -32,12 +32,28 @@ Logins are oauth with pcke
 
 For the background, drag and drop a file from your finder. Png should work
 ---
+### "unknown developer" / "Apple could not verify" warning
+macOS shows this the first time you open the app because it isn't notarized (that needs a paid Apple developer account). To open it anyway:
+
+1. Move Literally Spotify.app to Applications, open it, and close the warning
+2. Go to System Settings > Privacy & Security, scroll down, and click Open Anyway
+
+You only have to do this once per download. On macOS 14 or older you can also right click the app > Open.
+
+If the button doesn't show up, run this in Terminal:
+```
+xattr -dr com.apple.quarantine "/Applications/Literally Spotify.app"
+```
+
+If you don't want to trust a random app, build it yourself with the steps below.
+
+---
 ### How2build
 Macos needed (but you can technically port it to windows with webview2)
 
 (heads up) You need your own spotify client id for logins (https://developer.spotify.com/dashboard)
 (Spotify dashboard)
-Set redirect URI to https://127.0.0.1:2000/callback
+Set redirect URI to http://127.0.0.1:8888/callback
 Put your clientid in main.cpp (// clientid)
 
 1. xcode-select --install
@@ -53,3 +69,7 @@ cmake --install build
 git clone https://github.com/suwakomoreya/literally-spotify.git
 cd literally-spotify
 ./build.sh run
+
+### Making a release
+./build_release.sh 0.10
+Builds raylib + openssl itself (first run takes a minute or two) and puts a zipped .app that runs on Apple Silicon and Intel in builds/

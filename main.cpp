@@ -200,17 +200,33 @@ struct Settings{
     float volume = 0.5f;
 };
 Settings settings;
+std::string settingsPath = "settings.json";
+// a .app starts in / and cant write inside itself, so read assets from Resources and save to Application Support
+// ./build.sh run isnt in a bundle so it skips all of this
+void useBundlePaths(){
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    fs::path resources = fs::path(GetApplicationDirectory()) / ".." / "Resources";
+    if(!fs::exists(resources / "assets", ec)) return;
+    fs::current_path(resources, ec);
+
+    const char* home = std::getenv("HOME");
+    if(!home) return;
+    fs::path folder = fs::path(home) / "Library" / "Application Support" / "Literally Spotify";
+    fs::create_directories(folder, ec);
+    settingsPath = (folder / "settings.json").string();
+}
 void saveSettings(){
     nlohmann::json data;
     data["background"] = settings.background;
     data["volume"] = settings.volume;
-    std::ofstream file("settings.json");
+    std::ofstream file(settingsPath);
     file << data.dump(4);
 
 }
 
 void loadSettings(){
-    std::ifstream file("settings.json");
+    std::ifstream file(settingsPath);
     if(!file){
         return; // first time or doesnt exist
     }
@@ -249,6 +265,7 @@ Texture2D makebg(const std::string& path, Color& accent){
 
 
 int main(){
+    useBundlePaths();
     curl_global_init(CURL_GLOBAL_DEFAULT);
     InitWindow(screenw,screenh,"spotioo");
     SetExitKey(KEY_ESCAPE);
